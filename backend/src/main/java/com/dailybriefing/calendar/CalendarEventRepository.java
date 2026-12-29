@@ -10,7 +10,6 @@ public interface CalendarEventRepository
 {
   Optional<CalendarEvent> findByIdAndUserId(UUID id, UUID userId);
 
-  // LIMIT/정렬을 PostgreSQL에 맡깁니다. 전체 일정을 가져와 Java에서 정렬하지 않습니다.
   @Query(
     value = "SELECT * FROM calendar_events WHERE user_id=:user AND event_date BETWEEN :start AND :end ORDER BY event_date,event_time NULLS LAST,id LIMIT 501",
     nativeQuery = true

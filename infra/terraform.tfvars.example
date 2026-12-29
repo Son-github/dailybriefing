@@ -1,0 +1,14 @@
+# 첫 배포용 예시. 계정, 전역에서 고유한 버킷 이름, 저장소를 실제 값으로 교체
+aws_account_id            = "000000000000"
+frontend_bucket_name      = "replace-with-unique-frontend-bucket"
+github_repository_subject = "repo:example-owner/example-repository"
+
+# 기존 OIDC 공급자가 있으면 false로 바꾸고 existing_github_oidc_provider_arn 지정
+create_github_oidc_provider = true
+
+# 인증서와 첫 이미지 준비 순서는 ../docs/DEPLOYMENT.md 참고
+frontend_domain_enabled = false
+enable_backend          = false
+enable_aiops            = false
+image_digest            = ""
+database_disposal       = "protect"

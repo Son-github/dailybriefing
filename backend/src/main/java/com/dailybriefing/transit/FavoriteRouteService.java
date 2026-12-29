@@ -166,7 +166,6 @@ public class FavoriteRouteService {
 
   @Transactional
   public View update(UUID user, UUID id, Update in) {
-    // 같은 계정의 동시 reorder/create/delete만 직렬화합니다. 다른 계정에는 영향을 주지 않습니다.
     users.lockedById(user).orElseThrow();
     var f = owned(user, id);
     if (in.routeName() != null) f.routeName = name(in.routeName());

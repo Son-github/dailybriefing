@@ -18,7 +18,7 @@ from error_classifier import Classification
 
 
 class FakeTable:
-    """DynamoDB 조건식의 상태 전이를 lock 아래 재현합니다. 실제 AWS 원자성 검증은 별도입니다."""
+    """잠금 안에서 DynamoDB 조건식에 따른 상태 전이를 재현한다."""
 
     def __init__(self):
         self.items = {}

@@ -1,6 +1,6 @@
 # 면접 때만 LIVE로 운영하기
 
-이 절차는 기존 Main State에서 보존 자원은 유지하고 비용이 큰 실행 자원을 제거·복구합니다. **전체 terraform destroy / -target / State 삭제를 사용하지 않습니다. 실제 AWS 변경·배포는 사용자가 직접 실행합니다.** 코드 추가만으로 현재 서버를 내리지 않습니다.
+시연 사이에는 기존 Terraform 상태를 유지하면서 실행 비용이 큰 리소스만 내립니다. **전체 `terraform destroy`, `-target`, 상태 파일 삭제는 사용하지 않습니다.** 모드별로 새 계획을 검토한 뒤 수동으로 적용합니다.
 
 ## 보존과 제거 범위
 
@@ -94,11 +94,11 @@ terraform -chdir=infra output -raw alb_dns_name
 4. AIOps가 활성 설정이면 Lambda·SNS·DynamoDB·Scheduler 그룹도 다시 생성됩니다. SNS 확인 메일의 Confirm subscription을 다시 누르고, processing_enabled=true 및 ai_enabled=true를 기본 설정에 두었다면 재개 직후부터 새 오류를 처리/분석할 수 있음을 확인하세요. 부팅 중에는 수집을 원치 않으면 재개 전에 기본 aiops_settings.processing_enabled=false로 두고 앱 정상화/구독 확인 후 true로 변경해 새 계획을 검토·적용합니다.
 5. 회원 로그인/로그아웃·설정·일정·즐겨찾기가 스냅샷 시점대로 유지되는지, 지도·외부 데이터·모바일이 정상인지 확인합니다. 실패하면 샘플 화면을 유지하고 실제 원인을 조사합니다.
 
-복원 원본 스냅샷을 사용 중인 동안은 임의 삭제하지 마세요. Terraform의 restore_snapshot_identifier도 계속 유지해야 합니다. null로 지우면 RDS 교체 계획을 만들 수 있습니다. 다음 중단 시 새 이름의 최종 스냅샷을 만들고, 오래된 스냅샷 삭제는 복구 가능성과 현재 참조를 확인한 뒤 사용자가 별도 처리합니다. 자동 스냅샷 삭제는 구현하지 않습니다.
+복원에 사용한 스냅샷과 `restore_snapshot_identifier` 값을 유지하세요. 값을 `null`로 바꾸면 Terraform이 RDS 교체를 계획할 수 있습니다. 다음 중단 때는 최종 스냅샷에 새 이름을 지정합니다. 오래된 스냅샷은 자동 삭제되지 않으므로 참조 여부와 복구 가능성을 확인한 뒤 정리하세요.
 
 ## 검증 범위와 제한
 
-로컬 검사기는 저장 계획 JSON을 메모리에서 읽고 비밀 원문을 출력/파일 저장하지 않습니다. `terraform show -json`만 호출하며 AWS 자격증명/메타데이터 접근을 차단합니다. 새로운 plan/apply/destroy는 호출하지 않습니다. 계획 검사는 복구 성공이나 비용 상한을 보증하지 않으며, 실제 AWS 중단·스냅샷·복원·DNS 재연결 테스트는 사용자가 직접 실행한 후 확인해야 합니다.
+로컬 검사기는 `terraform show -json`으로 저장된 계획을 메모리에서 읽습니다. AWS 자격 증명과 메타데이터 접근을 차단하고 시크릿은 출력하거나 파일에 저장하지 않습니다. 계획 검사만으로는 복구 성공이나 비용 상한을 보장할 수 없습니다. 실제 중단과 스냅샷 생성, 복원, DNS 재연결은 적용 후 별도로 확인합니다.
 
 `python3 scripts/test-interview.py`는 외부 호출 없이 단계 전환, 준비 없는 삭제 차단, 보존 자원 삭제 차단, 스냅샷 없는 복원/DB 교체 차단을 검사합니다. Terraform 실제 계획/적용을 테스트에서 실행하지 않습니다.
 
@@ -119,6 +119,6 @@ DynamoDB의 집계·수신 확인·분석 알림 캐시·UTC 일일 한도 기�
 
 수동 등록한 API 키용 SSM/Secret, ECR 이미지, 프런트엔드 S3/CloudFront, ACM, VPC, Terraform State는 유지합니다. 따라서 도메인/키를 매번 다시 만들 필요는 없지만 보관 비용이 완전히 없어지는 방식은 아닙니다. api CNAME 갱신과 SNS 구독 재승인은 재개 절차에 포함됩니다.
 
-로컬 준비 검사 21개와 Terraform 구성 검증을 통과했습니다. 실제 계정의 AIOps 중단·예약 제거·재생성·구독 재승인은 사용자가 적용 후 확인해야 합니다.
+로컬 검사 21개와 Terraform 구성 검증을 통과했습니다. 실제 계정에서 AIOps 중단과 예약 삭제, 재생성, 구독 재승인 여부는 적용 후 별도로 확인해야 합니다.
 
 예약 그룹 삭제 동작: [AWS DeleteScheduleGroup](https://docs.aws.amazon.com/scheduler/latest/APIReference/API_DeleteScheduleGroup.html).

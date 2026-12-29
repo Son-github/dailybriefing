@@ -1,4 +1,4 @@
-"""정규식은 완전한 DLP가 아닙니다. allowlist 수집과 AI 기본 OFF를 함께 사용합니다."""
+"""정규식으로 놓치는 정보가 있어 수집 단계에서도 필드를 제한한다."""
 
 from dataclasses import fields, replace
 import re
@@ -32,7 +32,7 @@ def sanitize(text, limit=3000):
 
 
 def sanitize_incident(incident, limit):
-    # 원문 exception 인자/전체 stack 대신 주요 프레임 5개만 사용합니다.
+    # 예외 인자 대신 주요 프레임 5개만 사용
     stack = "\n".join(
         line
         for line in incident.stack.splitlines()
@@ -47,6 +47,6 @@ def sanitize_incident(incident, limit):
         incident.message.splitlines()[0] if incident.message else "", limit
     )
     values["stack"] = sanitize("\n".join(stack.splitlines()[:5]), min(limit, 800))
-    # message+stack의 합계에도 상한을 적용합니다.
+    # 메시지와 스택을 합친 길이도 제한
     values["stack"] = values["stack"][: max(0, limit - len(values["message"]))]
     return replace(incident, **values)

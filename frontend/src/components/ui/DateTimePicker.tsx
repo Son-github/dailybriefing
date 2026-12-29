@@ -6,7 +6,6 @@ import {
   shiftMonth,
   dateLabel,
 } from "../../features/calendar/dates";
-// 값은 서울의 날짜/시각 문자열 그대로 전송합니다. UTC 변환을 하지 않습니다.
 export function DatePicker({
   label,
   value,

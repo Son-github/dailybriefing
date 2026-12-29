@@ -48,7 +48,7 @@ public class NewsService {
         pending.put(
           category,
           CompletableFuture.supplyAsync(() -> {
-            // 공유 worker의 MDC는 반드시 복원해 사용자 간 requestId가 섞이지 않게 합니다.
+            // 다음 요청에 requestId가 남지 않도록 공유 스레드의 MDC 복원
             var previous = MDC.getCopyOfContextMap();
             try {
               if (context != null) MDC.setContextMap(context);

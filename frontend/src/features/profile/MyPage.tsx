@@ -1,5 +1,4 @@
 import { showError } from "../../lib/errors";
-// 프로필 저장·보안·계정 삭제를 담당합니다. 탈퇴 성공 후 query와 인증 상태를 즉시 비웁니다.
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, MapPin, UserRound, ShieldCheck } from "lucide-react";
@@ -103,7 +102,6 @@ export function MyPage() {
         method: "DELETE",
         ...body({ password: f.get("password") }),
       });
-      // 서버에서 계정/세션을 이미 삭제했습니다. 추가 logout 요청 실패 때문에 화면 정리를 막지 않습니다.
       clearSession();
       navigate("/", { replace: true });
     } catch (e) {

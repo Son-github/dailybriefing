@@ -9,7 +9,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    # AWS OIDC/Access Key/Remote State 접근 권한을 부여하지 않습니다.
+    # 원격 상태와 AWS 계정에 접근하지 않는 구성 검증
     env:
       AWS_EC2_METADATA_DISABLED: 'true'
       AWS_SHARED_CREDENTIALS_FILE: /dev/null

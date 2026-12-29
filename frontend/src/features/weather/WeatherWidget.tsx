@@ -1,4 +1,3 @@
-// 날씨는 저장 지역을 query key에 포함해 지역 변경 시 이전 지역의 cache를 혼동하지 않습니다.
 import { useState } from "react";
 import { currentLocation } from "../transit/location";
 import { showError } from "../../lib/errors";

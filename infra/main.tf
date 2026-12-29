@@ -1,6 +1,3 @@
-# Main Root: 사용자가 요청한 8개 서비스 모듈을 직접 연결합니다. Bootstrap만 별도 State입니다.
-# 이번 작업에서는 AWS 접근/plan/apply/destroy를 실행하지 않습니다.
-
 module "vpc" {
   source             = "./modules/vpc"
   availability_zones = var.availability_zones
@@ -12,7 +9,7 @@ module "vpc" {
 module "frontend" {
   source                = "./modules/frontend"
   allow_storage_cleanup = var.allow_storage_cleanup
-  # 인증서만 요청하는 동안에는 아직 없는 API 원본을 CloudFront에 추가하지 않습니다.
+  # 인증서 요청 단계에서는 API 원본을 CloudFront에 등록하지 않음
   api_hostname             = local.backend_running ? var.api_hostname : ""
   frontend_bucket_name     = var.frontend_bucket_name
   frontend_certificate_arn = local.active_frontend_certificate_arn
@@ -45,7 +42,7 @@ module "iam" {
 
 module "nat" {
   source              = "./modules/nat"
-  count               = local.backend_running ? 1 : 0 # 면접 중단 시 실행 자원만 제거하고 기반 자원은 유지합니다.
+  count               = local.backend_running ? 1 : 0
   app_route_table_ids = module.vpc.app_route_table_ids
   project             = var.project
   public_subnet_ids   = module.vpc.public_subnet_ids
@@ -54,7 +51,7 @@ module "nat" {
 
 module "alb" {
   source                = "./modules/alb"
-  count                 = local.backend_running ? 1 : 0 # 면접 중단 시 실행 자원만 제거하고 기반 자원은 유지합니다.
+  count                 = local.backend_running ? 1 : 0
   alarm_sns_topic_arns  = var.alarm_sns_topic_arns
   alb_certificate_arn   = local.active_api_certificate_arn
   alb_security_group_id = module.vpc.alb_security_group_id
@@ -68,7 +65,7 @@ module "alb" {
 
 module "rds" {
   source                      = "./modules/rds"
-  count                       = local.backend_running ? 1 : 0 # 면접 중단 시 실행 자원만 제거하고 기반 자원은 유지합니다.
+  count                       = local.backend_running ? 1 : 0
   alarm_sns_topic_arns        = var.alarm_sns_topic_arns
   availability_zone           = var.availability_zones[0]
   database_disposal           = local.effective_database_disposal
@@ -87,7 +84,7 @@ module "rds" {
 
 module "ecs" {
   source                = "./modules/ecs"
-  count                 = local.backend_running ? 1 : 0 # 면접 중단 시 실행 자원만 제거하고 기반 자원은 유지합니다.
+  count                 = local.backend_running ? 1 : 0
   alarm_sns_topic_arns  = var.alarm_sns_topic_arns
   app_subnet_ids        = module.vpc.app_subnet_ids
   application_secrets   = var.application_secrets
@@ -114,7 +111,7 @@ module "ecs" {
   depends_on            = [module.nat, module.alb, module.iam, module.vpc] # ALB listener/NAT/SG 규칙/권한 경계가 준비된 뒤 서비스 시작
 }
 
-# [비용 주의] 수동 승인 후에만 활성화합니다. 새 State 없이 기존 Main에 9번째 모듈로 연결합니다.
+# AIOps 활성화 시 별도 비용 발생
 module "aiops" {
   source                 = "./modules/aiops"
   count                  = var.enable_aiops && local.backend_running ? 1 : 0

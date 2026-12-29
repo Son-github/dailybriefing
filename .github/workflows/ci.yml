@@ -50,7 +50,7 @@ jobs:
         if: always()
   aiops:
     runs-on: ubuntu-latest
-    # AWS OIDC/계정 Key를 부여하지 않습니다. 모든 외부 API는 Mock으로 검사합니다.
+    # AWS 자격 증명 없이 외부 API는 모의 응답으로 테스트
     env:
       AWS_EC2_METADATA_DISABLED: 'true'
       AWS_SHARED_CREDENTIALS_FILE: /dev/null

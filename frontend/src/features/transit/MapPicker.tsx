@@ -41,8 +41,7 @@ declare global {
 }
 let sdk: Promise<Maps> | null = null;
 function waitForMap(maps: Maps): Promise<Maps> {
-  // SDK 전역 객체가 있어도 지도 엔진은 아직 로드되지 않았을 수 있습니다.
-  // 새로 열기/재시도에서도 항상 제한 시간을 두고 CSP 차단을 별도로 안내합니다.
+  // SDK 전역 객체가 생긴 뒤에도 지도 엔진이 로딩 중일 수 있음
   return new Promise((resolve, reject) => {
     let settled = false;
     const cleanup = () => {
@@ -132,8 +131,7 @@ function loadMap(): Promise<Maps> {
       clearTimeout(timeout);
       script.remove();
       sdk = null;
-      // script.onerror는 공급자의 HTTP 상태/본문을 노출하지 않습니다.
-      // 도메인 거절도 같은 이벤트이므로 일반 Backend NETWORK 오류와 구분합니다.
+      // 도메인 등록 오류도 script.onerror로 전달돼 HTTP 상태로 구분할 수 없음
       reject(
         new ApiError(
           0,
@@ -181,7 +179,7 @@ function ConnectedMapPicker({
       fn: (e?: { latLng: Coordinate }) => void;
     }[] = [];
     const invalidate = () => {
-      // 이동 시작과 동시에 이전 응답을 무효화합니다. 옛 주소를 새 좌표로 저장하지 않습니다.
+      // 이전 주소가 새 좌표에 연결되지 않도록 이동 시작 시 기존 응답 무효화
       revision++;
       controller?.abort();
       clearTimeout(timer);
@@ -198,7 +196,7 @@ function ConnectedMapPicker({
       const latitude = point.getLat(),
         longitude = point.getLng();
       const current = revision;
-      // 검색 결과는 이미 검증된 주소입니다. 같은 위치라면 별도 역지오코딩 없이 재사용합니다.
+      // 검색 결과와 같은 좌표면 주소 재조회 생략
       if (
         candidate?.address.trim() &&
         Math.abs(candidate.latitude - latitude) < 1e-7 &&
@@ -269,7 +267,7 @@ function ConnectedMapPicker({
           setSearched(null);
           invalidate();
           map!.setCenter(e.latLng);
-          // 이미 중앙인 위치를 누르면 idle 이벤트가 없을 수도 있어 한 번 정착시킵니다.
+          // 이미 중심에 있는 위치를 선택하면 idle 이벤트가 발생하지 않을 수 있음
           clearTimeout(timer);
           timer = setTimeout(settle, 160);
         });

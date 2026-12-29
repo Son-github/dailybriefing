@@ -5,7 +5,7 @@ import type { NewsCategory, NewsPageData, NewsSections } from "./model";
 import { sectionKey } from "./model";
 export const sectionsKey = ["news", "sections"] as const;
 export function useNewsSections() {
-  // 동일 조회 결과는 화면 사이에서만 잠시 공유합니다. DB/localStorage에 저장하지 않습니다.
+  // 뉴스 결과는 메모리에서만 공유
   const client = useQueryClient();
   const query = useQuery({
     queryKey: sectionsKey,
@@ -16,7 +16,7 @@ export function useNewsSections() {
   });
   useEffect(() => {
     if (!query.dataUpdatedAt) return;
-    // 켜 둔 화면도 24시간을 넘겨 보관하지 않습니다. inactive 데이터는 5분 뒤 제거됩니다.
+    // 열린 화면도 최대 24시간, 비활성 캐시는 5분 유지
     const timer = setTimeout(
       () => {
         client.removeQueries({ queryKey: ["news", "pages"] });

@@ -1,4 +1,4 @@
-// 본문·검색어·좌표·인증 정보는 콘솔에 기록하지 않습니다. 외부정보 조회 경로만 허용합니다.
+// 외부 정보 조회 경로만 기록. 검색어, 좌표, 본문, 인증 정보 제외
 const dataEndpoints = new Set([
   "/weather", "/exchange-rates", "/news", "/news/sections",
   "/mobility/places", "/mobility/location", "/mobility/routes", "/calendar/holidays",

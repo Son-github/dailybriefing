@@ -61,12 +61,28 @@ python3 scripts/test-set-runtime.py
 
 AIOps의 Python 환경·pytest·ruff·ZIP 빌드는 [AIOps 문서](AIOPS.md)를 따릅니다. 기본 테스트는 AWS·OpenAI 요청을 하지 않습니다. 실연동은 한도와 비용을 확인한 후 별도로 실행합니다.
 
-최근 기록은 2026-10-29 AIOps pytest 117개, 중단·재개 검사 21개 통과입니다. 이전 Frontend 42개 통과 기록은 2026-10-26 기준입니다. 문서 정리 과정에서 전체 앱·Docker·실제 AWS 시험을 다시 실행한 결과는 아닙니다.
+## 로컬 검증 기록
 
-[6종 실연동 시험 보고서](AIOPS_OPERATIONAL_TEST_REPORT.md)는 합성 로그 입력, AI 처리 성공, SNS 게시와 실제 수신 확인을 구분해 기록합니다. 이메일 사진은 보고서의 사례별 자리에 추가합니다.
+2026년 12월 29일 한국 시간 기준으로 아래 검사를 실행했습니다. 브라우저 테스트는 별도 Compose 프로젝트의 새 PostgreSQL 데이터베이스와 DEMO 모드를 사용했습니다.
+
+| 검사 | 통과 | 확인한 내용 |
+| --- | ---: | --- |
+| Spring 단위 테스트 | 37 | 예보 조회 공유, 오류 처리, 공급자 응답 변환 |
+| PostgreSQL 통합 테스트 | 10 | Flyway, 계정, 대시보드, 이동, 일정 |
+| 기상청 LIVE 계약 테스트 | 1 | 실제 단기예보 응답 처리 |
+| 프론트엔드 단위 테스트 | 42 | 화면 상태, 캐시, 날짜와 오류 처리 |
+| Playwright | 34 | Chromium 데스크톱과 모바일 설정에서 각 17건 |
+| AIOps | 117 | 외부 호출을 모의한 분류, 집계, 재시도 |
+| 운영 스크립트 | 34 | 배포 설정, 롤백 감지, 실행 모드, 중단·재개 |
+
+합계 275건입니다. 동시 편집 테스트는 한 계정에서 먼저 저장한 버전과 충돌한 뒤 최신 구성을 불러와 다시 저장하고 새로고침한 결과까지 확인합니다.
+
+프론트엔드 빌드와 정적 모드, 백엔드 실행 JAR, Docker 이미지, Linux x86_64 환경의 Lambda ZIP 로딩도 검사했습니다. Terraform은 원격 상태를 연결하지 않고 두 루트의 구성과 형식을 확인했습니다. AWS 배포와 서비스 복원은 이 결과에 포함되지 않습니다.
+
+[6종 실연동 시험 보고서](AIOPS_OPERATIONAL_TEST_REPORT.md)에 합성 오류별 분석 결과와 SNS 게시 상태를 기록했습니다. 이메일 수신 여부는 미확인입니다.
 
 ## 배포 후 수동 확인
 
 320/390/768/1440px에서 홈·이동·일정·뉴스·My·Settings를 확인합니다. 터치·키보드·포커스 복귀·네이비 테마·긴 제목·가로 넘침을 함께 봅니다. 실제 모바일 HTTPS GPS와 카카오 지도는 mock SDK 테스트로 대체할 수 없습니다.
 
-운영에서는 CloudFront API 캐시·Cookie/CSRF 전달, ALB readiness, ECS 신규 revision, RDS TLS/Flyway, NAT 외부 통신, 로그 requestId를 확인합니다. 면접 전에는 [스냅샷 복원 절차](INTERVIEW_OPERATIONS.md)까지 별도로 점검합니다. 아직 확인하지 않은 복구·롤백을 완료로 적지 않습니다.
+운영에서는 CloudFront API 캐시·Cookie/CSRF 전달, ALB readiness, ECS 신규 revision, RDS TLS/Flyway, NAT 외부 통신, 로그 requestId를 확인합니다. 면접 전에는 [스냅샷 복원 절차](INTERVIEW_OPERATIONS.md)까지 별도로 점검합니다.

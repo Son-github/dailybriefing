@@ -73,7 +73,6 @@ export const categories = [
   { value: "sports", label: "스포츠" },
 ];
 
-// 이동·일정의 내부 API 계약입니다. Provider의 원본 필드명은 Frontend로 전달하지 않습니다.
 export interface Place {
   id: string | null;
   name: string;

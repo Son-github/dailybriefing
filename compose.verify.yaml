@@ -1,5 +1,4 @@
-# 새 DB 통합 테스트 전용. 반드시 별도 -p dailybriefing-v2-fresh project로 실행하세요.
-# 일반 개발 서비스는 compose.yaml만 사용합니다.
+# 새 DB 통합 테스트용. 개발 DB와 분리하려면 -p dailybriefing-v2-fresh 필수
 services:
   backend:
     environment:

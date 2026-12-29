@@ -1,4 +1,3 @@
-# Private Fargate/Task·Execution Role/로그/알람입니다. 실행 비용이 발생하며 prod/Secret ARN/health 설정을 유지합니다.
 locals { name = "${var.project}-live" }
 resource "aws_cloudwatch_log_group" "backend" {
 
@@ -23,7 +22,7 @@ resource "aws_iam_role" "task" {
   name                 = "${local.name}-task"
   permissions_boundary = var.task_boundary_arn
   assume_role_policy   = local.task_trust
-  # 앱은 AWS API를 직접 호출하지 않습니다. Task Role에는 서비스 권한을 부여하지 않습니다.
+  # 앱에서 AWS API를 직접 호출하지 않아 태스크 역할에 서비스 권한 불필요
 
 }
 
@@ -140,8 +139,8 @@ resource "aws_ecs_service" "app" {
 
   }
 
-  # 앱 배포 Workflow가 task revision을 갱신합니다. 이후 인프라 apply가 구버전으로 되돌리지 않습니다.
-  # CPU/환경변수/Secret 변경 후에는 backend-deploy를 실행해 최신 family revision을 서비스에 반영하세요.
+  # 배포된 태스크 버전이 Terraform 적용 시 되돌아가지 않도록 CI에서 관리
+  # CPU, 환경 변수, 시크릿 변경 후 backend-deploy로 새 버전 반영
   lifecycle { ignore_changes = [task_definition] }
   depends_on = [aws_iam_role_policy.execution] # ALB listener/NAT 준비는 Root 모듈에서 연결
 

@@ -1,4 +1,3 @@
-// 사용자 프로필과 개인 선호의 변경을 담당합니다. 비밀번호 변경은 전체 세션을 폐기합니다.
 package com.dailybriefing.user;
 
 import com.dailybriefing.auth.RefreshSessionRepository;
@@ -125,8 +124,8 @@ public class UserService {
   public void delete(UUID id, String password) {
     var u = users.findById(id).orElseThrow();
     checkPassword(u, password);
-    // 삭제 책임은 migration의 FK ON DELETE CASCADE입니다. 자식 Entity를 하나씩 로딩하지 않습니다.
-    // refresh session도 DB에서 사라지므로 기존 access token의 sid 검증도 즉시 실패합니다.
+    // 연관 데이터는 FK의 ON DELETE CASCADE로 삭제
+    // 세션 삭제 후에는 기존 토큰도 sid 검증에 실패
     users.lockedById(id).orElseThrow();
     users.delete(u);
     users.flush();

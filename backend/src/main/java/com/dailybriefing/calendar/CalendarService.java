@@ -100,7 +100,7 @@ public class CalendarService {
   }
 
   private CalendarEvent owned(UUID user, UUID id) {
-    // id만으로 찾지 않아 다른 계정의 일정 존재 여부도 공개하지 않습니다.
+    // 다른 계정의 일정과 없는 일정을 구분할 수 없도록 소유자까지 함께 조회
     return events
       .findByIdAndUserId(id, user)
       .orElseThrow(() ->
@@ -116,7 +116,7 @@ public class CalendarService {
       "EVENT_DATE",
       "1900~2200년 사이의 날짜를 선택해 주세요."
     );
-    // 보관 정책으로 곧 사라질 일정을 신규 저장하지 않습니다. cutoff 당일은 허용합니다.
+    // 보관 기준일 당일은 등록 가능
     if (
       in.eventDate().isBefore(LocalDate.now(clock).minusYears(2))
     ) throw new ApiException(

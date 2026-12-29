@@ -92,7 +92,7 @@ def test_transport_redelivery_does_not_count_as_new_occurrence(config):
     bucket, _ = env[4].ensure.call_args.args
     assert deliver(env, config, log_event(9))["duplicate"] == 1
     assert env[2].get(bucket)["occurrences"] == 1
-    # State lease 만료 후에도 receipt가 남아 있으므로 집계는 늘지 않습니다.
+    # 잠금이 만료돼도 수신 기록이 남아 있으면 중복 집계되지 않음
     env[0][0] += 1900
     deliver(env, config, log_event(9))
     assert env[2].get(bucket)["occurrences"] == 1

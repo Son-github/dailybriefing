@@ -55,7 +55,7 @@ public class KoreaEximClient {
     ProviderHttp.requireKey(key);
     var now = LocalDateTime.now(clock);
     var date = now.toLocalDate();
-    // 오전 공표 전/주말은 직전 평일을 조회. 공휴일 무응답은 거짓 환율 대신 명시적으로 안내합니다.
+    // 공표 전이나 주말에는 직전 평일 환율 사용
     if (now.getHour() < 12) date = date.minusDays(1);
     while (
         date.getDayOfWeek() == DayOfWeek.SATURDAY ||

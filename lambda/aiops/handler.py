@@ -1,4 +1,4 @@
-"""오류별 개별 발송과 폭주 요약. 상태/예약/SNS 실패는 재시도하며 원문은 로그에 남기지 않습니다."""
+"""개별 오류 알림과 반복 오류 요약을 처리하는 Lambda 진입점."""
 
 import json
 import time
@@ -14,7 +14,7 @@ from burst import BurstStore, SummaryScheduler, event_key
 
 
 def metric(name, **values):
-    # 허용한 숫자/고정 상태만 기록합니다. 이벤트/예외 객체/본문은 금지합니다.
+    # 원본 이벤트와 예외 객체 대신 집계값과 상태 코드만 기록
     print(json.dumps({"metric": name, "at": time.time(), **values}))
 
 
@@ -47,7 +47,7 @@ def process(event, config, state, analyzer, notifier, context=None, *, burst, sc
             counts["batch_dropped"] += 1
             continue
         groups.add(group)
-        # 그룹이 같아도 실제 logEvent가 다르면 각각 처리합니다. 공급자 재전송만 중복 제거합니다.
+        # 같은 그룹에서도 이벤트 ID가 다르면 별도 오류로 처리
         candidates.append((incident, classification, group, event_key(raw)))
     for incident, classification, group, identity in candidates:
         key = "delivery-v2-" + identity
@@ -77,7 +77,7 @@ def process(event, config, state, analyzer, notifier, context=None, *, burst, sc
             if cached:
                 message = json.loads(cached)
             else:
-                # SNS도 일일 제한. 분석 이전에 예약해 불필요한 GPT 비용을 막습니다.
+                # 보낼 수 없는 알림에 분석 비용이 들지 않도록 SNS 한도부터 확보
                 if not state.quota("notifications", config.notification_limit):
                     state.update(key, owner, "SUPPRESSED")
                     counts["skipped"] += 1
@@ -125,7 +125,7 @@ def process(event, config, state, analyzer, notifier, context=None, *, burst, sc
             counts["published"] += 1
             metric("sns_published", fingerprint=group, email_received="NOT_VERIFIED")
         except Exception:
-            # 예약/SNS/상태 갱신 장애는 같은 이벤트 ID로 재시도합니다. 알림 캐시가 있으면 GPT를 재호출하지 않습니다.
+            # 재시도 시 캐시된 알림이 있으면 분석 결과 재사용
             state.update(key, owner, "RETRY")
             metric("notification_failed")
             retry = True
@@ -174,7 +174,6 @@ def lambda_handler(event, context):
         from botocore.config import Config as SDKConfig
 
         config = Config.from_env()
-        # SDK는 실제 Lambda 호출 시에만 생성합니다. import/test에는 네트워크 부수효과가 없습니다.
         session = boto3.session.Session()
         sdk = SDKConfig(connect_timeout=2, read_timeout=3, retries={"total_max_attempts": 1})
         state = StateStore(

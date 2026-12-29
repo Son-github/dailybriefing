@@ -1,5 +1,3 @@
-"""공식 SDK Responses + strict JSON Schema. AWS 조회/수정 도구는 제공하지 않습니다."""
-
 from dataclasses import dataclass
 import json
 from jsonschema import validate, ValidationError
@@ -58,7 +56,7 @@ class Outcome:
     retry_after_seconds: int | None = None
 
 
-# 원문 오류 메시지/응답 본문을 로그에 남기지 않습니다. 알려진 코드만 진단 정보로 통과시킵니다.
+# 오류 응답에 민감한 값이 섞일 수 있어 알려진 코드만 기록
 ERROR_REASONS = {
     "credit_balance_exhausted": "CREDIT_EXHAUSTED",
     "insufficient_quota": "QUOTA_EXHAUSTED",
@@ -102,7 +100,7 @@ def error_details(error):
         code = "insufficient_quota" if kind == "insufficient_quota" else ""
     reason = ERROR_REASONS.get(code)
     if reason is None:
-        # 코드가 없는 429는 속도 제한이라고 확정하지 않습니다.
+        # 429만으로는 속도 제한과 할당량 소진을 구분할 수 없음
         reason = {
             401: "AUTHENTICATION",
             403: "PERMISSION_DENIED",
@@ -143,7 +141,7 @@ class Analyzer:
     def analyze(self, incident, classification):
         if not self.config.ai_enabled:
             return Outcome(reason="DISABLED")
-        # eventId/requestId/stream 등 분석에 불필요한 식별자도 OpenAI에 보내지 않습니다.
+        # 분석에 필요 없는 요청 ID와 로그 스트림 이름 제외
         data = {
             k: getattr(incident, k)
             for k in ["service", "message", "exception", "location", "code", "status", "stack"]
@@ -154,7 +152,7 @@ class Analyzer:
         try:
             response = self.client_factory().responses.create(
                 model=self.config.model,
-                # 미지정은 생략하여 기존 모델과 호환합니다. Luna는 none을 명시해 기본 medium을 피합니다.
+                # 기존 모델은 기본값 유지. Luna는 기본 추론 강도를 피하려고 none 지정
                 **(
                     {"reasoning": {"effort": self.config.reasoning_effort}}
                     if self.config.reasoning_effort
@@ -212,7 +210,7 @@ class Analyzer:
                 usage_reported=usage is not None,
             )
         except Exception as e:
-            # 예외 메시지/응답 본문에는 키/원문이 포함될 수 있어 출력하지 않습니다.
+            # 예외 메시지에 키나 원문이 포함될 수 있음
             reason, status, code, retry_after = error_details(e)
             return Outcome(
                 reason=reason,
@@ -226,7 +224,7 @@ class Analyzer:
 
 
 def client_factory(config, session):
-    """AI 활성화/분류/일일 quota 통과 후에만 Secret과 SDK를 생성합니다."""
+    """분류와 일일 한도 확인을 통과한 뒤에만 키를 조회하고 SDK를 초기화한다."""
     client = None
 
     def create():
@@ -245,7 +243,7 @@ def client_factory(config, session):
                 )["SecretString"]
             from openai import OpenAI
 
-            # SDK 자동 재시도 0: 실패 요청도 일일 quota를 소비하고 기본 알림으로 전환합니다.
+            # 실패한 요청도 일일 한도에 포함되므로 SDK 자동 재시도 비활성화
             client = OpenAI(api_key=key, timeout=config.api_timeout, max_retries=0)
         return client
 

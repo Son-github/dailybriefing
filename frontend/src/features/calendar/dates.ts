@@ -1,4 +1,4 @@
-// 날짜 전용 값은 YYYY-MM-DD 문자열로 전송합니다. toISOString()은 서울 자정을 전날로 바꿀 수 있습니다.
+// 서울 자정은 UTC로 변환하면 전날이 되므로 YYYY-MM-DD 형식 유지
 export function seoulToday(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Seoul",
@@ -30,7 +30,6 @@ export function shiftMonth(month: string, delta: number) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-// URL로 들어온 날짜도 검증해 잘못된 월/일이 Calendar 상태를 망가뜨리지 않게 합니다.
 export function validDate(value: string | null): value is string {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);

@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-# Browser 공개 설정만 build argument로 받습니다. 서버 REST API key/secret은 전달하지 마세요. 지도 JavaScript 키만 공개 설정입니다.
+# 빌드 인자는 브라우저에 공개되므로 REST 키와 시크릿 제외
 ARG VITE_API_BASE=/api/v1
 ENV VITE_API_BASE=$VITE_API_BASE
 ARG VITE_KAKAO_MAP_KEY=

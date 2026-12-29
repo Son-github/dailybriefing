@@ -1,4 +1,4 @@
-# bootstrap을 로컬 State로 최초 생성한 후에만 backend.tf로 복사하고 init -migrate-state 합니다.
+# 로컬 상태로 bootstrap 생성 후 backend.tf로 복사하고 init -migrate-state 실행
 terraform {
   backend "s3" {
     encrypt = true

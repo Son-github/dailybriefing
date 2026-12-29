@@ -86,7 +86,7 @@ Terraform은 runtime-config.json을 처음 생성한 뒤 `ignore_changes=all`로
 
 1. AWS CLI의 계정·서울 리전을 확인합니다. 기존 State가 있다면 같은 backend key를 사용합니다. 다른 Root에서 관리한 리소스를 새 State로 중복 생성하지 않습니다.
 2. bootstrap 예제의 고유 버킷명·계정을 설정해 State용 S3를 생성합니다. 처음 local State를 안전하게 백업하고 backend.tf.example/backend.hcl.example을 복사한 뒤 `init -migrate-state`로 이전합니다. Bootstrap은 Main과 별도이며 삭제하지 않습니다.
-3. Main backend.hcl의 key는 main/terraform.tfstate입니다. 예제를 복사해 계정·버킷·OIDC를 설정하고 `terraform -chdir=infra init -backend-config=backend.hcl`을 실행합니다. backend.hcl에 인증정보를 넣지 않습니다.
+3. [backend.hcl.example](../infra/backend.hcl.example)과 [terraform.tfvars.example](../infra/terraform.tfvars.example)을 각각 같은 폴더의 `backend.hcl`, `terraform.tfvars`로 복사합니다. 기존 파일이 있다면 덮어쓰지 마세요. 상태 버킷과 `main/terraform.tfstate` 키, 계정·화면 버킷·저장소를 확인하고 `terraform -chdir=infra init -backend-config=backend.hcl`을 실행합니다. backend.hcl에 인증정보를 넣지 않습니다.
 4. 처음에만 enable_backend=false, image_digest=""로 정적 화면·ECR·IAM·네트워크를 준비합니다. Backend 배포 스위치는 false로 두고 최초 이미지를 업로드합니다.
 5. SSM SecureString 또는 Secrets Manager에 JWT_SECRET, KMA_API_KEY, KASI_API_KEY, KAKAO_REST_API_KEY, KOREA_EXIM_API_KEY, NAVER_API_CLIENT_ID, NAVER_API_CLIENT_SECRET을 등록합니다. application_secrets에는 동일 계정·서울 ARN만 넣습니다. 이 앱은 각 SecretString 전체를 읽으므로 단일 문자열을 사용합니다. DB 자격증명은 RDS 관리 Secret을 사용합니다.
 6. image digest·7개 Secret ARN·검증된 서울 API 인증서를 준비한 뒤 enable_backend=true를 검토·적용합니다. NAT·ALB·ECS·RDS 비용이 발생합니다. ALB 주소로 api CNAME을 등록하고 readiness와 DNS를 확인한 뒤 ECS 배포 스위치를 켭니다.

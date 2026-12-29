@@ -17,7 +17,7 @@ import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
-/** 정제된 응답의 조회 결과만 기록합니다. 응답 본문, query string, 키, 좌표는 로그에 넣지 않습니다. */
+/** 조회 결과만 기록하고 본문, 쿼리 문자열, 키, 좌표는 제외. */
 @RestControllerAdvice
 public class DataFetchLogAdvice implements ResponseBodyAdvice<Object> {
 
@@ -147,7 +147,7 @@ public class DataFetchLogAdvice implements ResponseBodyAdvice<Object> {
     ProviderModels.Meta meta,
     int count
   ) {
-    // mode와 출처는 응답 메타데이터가 있으면 그 값을 우선합니다. DEMO 성공은 실제 외부 호출이 아닙니다.
+    // 데모 응답을 실제 외부 호출로 집계하지 않도록 응답 메타데이터 우선
     String dataMode = meta == null ? mode : meta.mode();
     log.info(
       "data_fetch endpoint={} category={} mode={} source={} result={} items={} message={}",

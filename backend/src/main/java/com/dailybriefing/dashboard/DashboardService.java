@@ -1,4 +1,3 @@
-// 위젯 구성은 서버에 저장하며 version 충돌로 다른 기기의 편집을 조용히 덮어쓰지 않습니다.
 package com.dailybriefing.dashboard;
 
 import com.dailybriefing.common.ApiException;

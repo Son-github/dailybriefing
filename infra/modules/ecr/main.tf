@@ -1,4 +1,3 @@
-# Backend immutable image 저장소입니다. 저장 비용이 있으며 기본적으로 비어 있지 않으면 삭제를 막습니다.
 resource "aws_ecr_repository" "backend" {
 
   name                 = "${var.project}-backend"

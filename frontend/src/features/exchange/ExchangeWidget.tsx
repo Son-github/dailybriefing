@@ -1,4 +1,3 @@
-// 환율 query는 선택 통화별로 cache하며 데이터 출처와 갱신 시각을 함께 보여줍니다.
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import type { Exchange } from "../../types";

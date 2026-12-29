@@ -1,4 +1,3 @@
-// 새 위젯은 이 registry와 공통 WidgetType에 등록하면 편집 목록과 렌더링에 함께 반영됩니다.
 import type { ComponentType } from "react";
 import { Sun, TrainFront, CalendarDays, Newspaper, Globe2 } from "lucide-react";
 import type { WidgetType } from "../../types";

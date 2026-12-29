@@ -1,0 +1,4 @@
+# bootstrap에서 생성한 상태 버킷을 사용하고 key는 bootstrap과 분리
+bucket = "replace-with-state-bucket"
+key    = "main/terraform.tfstate"
+region = "ap-northeast-2"

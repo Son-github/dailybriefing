@@ -42,8 +42,8 @@ export class ApiError extends Error {
   }
 }
 async function csrfToken() {
-  // CSRF 쿠키는 다른 탭/요청에서도 변경됩니다. 이전 값을 세션 내내 재사용하지 않고
-  // 변경 요청 직전에 서버와 맞춥니다. 동시에 시작한 요청만 조회 하나를 공유합니다.
+  // 다른 탭에서 CSRF 쿠키가 바뀔 수 있어 변경 요청 직전에 다시 조회
+  // 동시에 들어온 요청끼리만 조회 결과 공유
   if (csrfPromise) return csrfPromise;
   csrfPromise = (async () => {
     let res: Response;
@@ -93,7 +93,7 @@ export async function refresh(): Promise<boolean> {
         { method: "POST" },
         false,
       );
-      // 로그아웃/탈퇴 이후 늦게 끝난 refresh 응답으로 인증이 살아나지 않도록 합니다.
+      // 로그아웃이나 탈퇴 전에 시작한 갱신 응답은 무시
       if (generation !== sessionGeneration) return false;
       useSession.getState().setSession(data.accessToken, data.user);
       useSession.getState().setTheme(data.user.theme);
@@ -197,7 +197,7 @@ export function locationQuery(user: Profile | null) {
   return `latitude=${user?.latitude ?? 37.5665}&longitude=${user?.longitude ?? 126.978}`;
 }
 
-// 계정 전환/탈퇴 시 이전 개인 query와 진행 중 요청을 함께 비워 화면 잔상을 방지합니다.
+// 계정 전환 시 이전 사용자의 요청과 캐시를 함께 정리
 export function clearSession() {
   sessionGeneration += 1;
   void queryClient.cancelQueries();

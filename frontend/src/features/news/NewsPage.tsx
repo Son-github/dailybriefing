@@ -15,7 +15,7 @@ import { NewsList, NewsSkeleton } from "./NewsList";
 import { NewsSectionError } from "./NewsSectionError";
 
 function CategoryFeed({ section }: { section: NewsSection }) {
-  // 처음 받은 5개를 첫 페이지로 사용합니다. 탭 전환/페이지 진입은 추가 API를 호출하지 않습니다.
+  // 탭 전환 시 재요청하지 않도록 처음 받은 5건을 첫 페이지로 사용
   const query = useInfiniteQuery({
     queryKey: ["news", "pages", section.category, section.meta?.updatedAt],
     initialPageParam: 1,

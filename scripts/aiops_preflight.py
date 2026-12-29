@@ -227,7 +227,7 @@ def main(argv=None):
         )
         return 0
     except (RuntimeError, ValueError, KeyError, OSError, subprocess.TimeoutExpired):
-        # 응답 본문/환경변수/키/이메일은 오류에도 출력하지 않습니다.
+        # 오류 응답에도 키와 이메일이 포함될 수 있어 본문 제외
         print(
             "사전 확인 실패: 계정·자격증명·리전·권한·배포 상태를 확인하세요. 민감 원문은 출력하지 않습니다."
         )

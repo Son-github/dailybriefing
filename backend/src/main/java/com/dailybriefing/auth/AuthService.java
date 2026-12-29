@@ -1,4 +1,3 @@
-// 회원가입은 기본 설정을 같은 transaction에서 생성합니다. 로그인/refresh는 동일한 토큰 발급 함수를 사용합니다.
 package com.dailybriefing.auth;
 
 import com.dailybriefing.common.ApiException;

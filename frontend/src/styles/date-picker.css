@@ -1,0 +1,100 @@
+.picker-trigger {
+  justify-content: flex-start;
+  width: 100%;
+  font-weight: 500;
+}
+.picker-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.picker-calendar > span {
+  padding: 8px 0;
+  font-size: 12px;
+}
+.picker-calendar button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.picker-calendar button.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.picker-calendar button:hover {
+  background: var(--accent-bg);
+}
+.picker-calendar button.selected:hover {
+  background: var(--accent);
+}
+.time-selectors {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+}
+.time-selectors label {
+  display: grid;
+  text-align: center;
+  gap: 8px;
+}
+.time-selectors select {
+  font-size: 24px;
+  min-width: 84px;
+  min-height: 64px;
+  border-radius: 16px;
+  padding: 8px;
+  background: var(--bg);
+  color: inherit;
+}
+.main > *,
+.route-card {
+  animation: page-enter 180ms ease-out;
+}
+.button {
+  transition:
+    background-color 160ms ease,
+    transform 120ms ease;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.swap-row button:active svg {
+  transform: rotate(180deg);
+}
+.swap-row svg {
+  transition: transform 240ms ease;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .button:active:not(:disabled),
+  .swap-row button:active svg {
+    transform: none;
+  }
+}

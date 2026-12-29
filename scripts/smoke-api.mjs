@@ -1,4 +1,3 @@
-// 인증정보·응답 본문은 출력하지 않습니다. 실제 서버가 있을 때만 사용합니다.
 const url=process.argv[2];
 if(!url?.startsWith('https://') && !url?.startsWith('http://localhost:')) throw new Error('HTTPS frontend URL 필요');
 for(let attempt=0;attempt<30;attempt++) {

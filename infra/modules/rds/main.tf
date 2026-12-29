@@ -1,4 +1,4 @@
-# Private PostgreSQL17/managed Secret/로그/알람입니다. 기본 protect이며 snapshot/데이터 삭제 정책을 먼저 확인하세요.
+# 삭제 전 protect 설정과 최종 스냅샷 정책 확인
 locals { name = "${var.project}-live" }
 resource "aws_cloudwatch_log_group" "rds" {
   for_each          = toset(["postgresql", "upgrade"])

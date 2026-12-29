@@ -1,0 +1,80 @@
+.location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.map-picker {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.map-canvas {
+  height: min(48vh, 420px);
+  width: 100%;
+  min-height: 240px;
+}
+.map-pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36px;
+  height: 46px;
+  transform: translate(-50%, -100%);
+  color: #3778f6;
+  z-index: 2;
+  pointer-events: none;
+}
+.map-pin-body {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 3px 5px #122e5a38);
+  transform-origin: 50% 100%;
+  transition: transform 180ms ease;
+}
+.map-pin-shadow {
+  position: absolute;
+  width: 15px;
+  height: 5px;
+  left: 50%;
+  bottom: -2px;
+  border-radius: 50%;
+  background: #152e5266;
+  transform: translateX(-50%);
+  filter: blur(1px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.map-pin.is-moving .map-pin-body { transform: translateY(-12px) scale(1.04); }
+.map-pin.is-moving .map-pin-shadow { opacity: .4; transform: translateX(-50%) scale(.7); }
+.map-pin.is-settled .map-pin-body { animation: map-pin-land 360ms cubic-bezier(.22,.72,.25,1); }
+@keyframes map-pin-land {
+  0% { transform: translateY(-12px) scale(1.04); }
+  65% { transform: translateY(1px) scale(.97,1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+.map-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 14px #14264718;
+}
+.map-selected-address { min-height: 78px; display: grid; align-content: start; gap: 8px; overflow-wrap: anywhere; }
+.map-selected-address strong { font-size: 18px; line-height: 1.5; }
+.map-selected-address p { margin: 0; }
+.map-selection-body .place-options { z-index: 5; max-height: 230px; }
+@media (prefers-reduced-motion: reduce) {
+  .map-pin-body, .map-pin-shadow, .map-pin.is-settled .map-pin-body { animation: none; transition: none; }
+}
+.map-status {
+  position: absolute;
+  inset: 40% 0 auto;
+  text-align: center;
+}

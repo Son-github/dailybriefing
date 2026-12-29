@@ -1,4 +1,4 @@
-"""DynamoDB 조건부 lease/TTL/원자적 quota. 테이블 장애는 fail-closed하여 GPT 호출을 막습니다."""
+"""DynamoDB에서 중복 여부와 한도를 확인할 수 없으면 AI 호출을 차단한다."""
 
 from datetime import datetime, timezone
 import hashlib
@@ -84,7 +84,7 @@ class StateStore:
         expression = "SET #s=:status, lease_until=:zero"
         values = {":status": status, ":zero": 0, ":owner": owner}
         if notification is not None:
-            # 정제된 이메일만 보관합니다. 원본 이벤트/로그/키는 저장하지 않습니다.
+            # 재전송용 캐시에는 마스킹된 알림만 저장
             expression += ", notification=:notification"
             values[":notification"] = json.dumps(notification, ensure_ascii=False)
         if status == "PROCESSING":

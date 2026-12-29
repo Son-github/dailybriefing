@@ -146,7 +146,7 @@ export function Sheet({
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            // 닫기 직후 사용자가 다른 입력을 눌렀다면 지연된 focus 복원이 입력을 빼앗지 않습니다.
+            // 닫는 동안 다른 입력란으로 이동했다면 포커스 유지
             const active = document.activeElement as HTMLElement | null;
             if (
               active &&

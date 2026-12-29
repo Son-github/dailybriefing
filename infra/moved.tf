@@ -1,4 +1,4 @@
-# 기존 단일 Main State를 가진 경우 주소 이동만 인식하도록 선언합니다. State 명령/plan/apply는 실행하지 않았습니다.
+# 모듈 분리 전 리소스 주소를 새 주소에 매핑
 
 moved {
   from = module.foundation.module.network

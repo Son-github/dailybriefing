@@ -10,7 +10,7 @@ public final class KmaWeatherMapper {
 
   public record Grid(int nx, int ny) {}
 
-  // 기상청 Lambert conformal conic grid (5km). 서울시청은 nx=60, ny=127입니다.
+  // 기상청 5km 람베르 격자 기준. 서울시청은 (60, 127)
   public static Grid grid(double lat, double lon) {
     double rad = Math.PI / 180,
       re = 6371.00877 / 5,
@@ -35,7 +35,7 @@ public final class KmaWeatherMapper {
   }
 
   public static LocalDateTime base(LocalDateTime now) {
-    // 발표 후 10분 제공 지연을 반영. 새벽에는 전날 23시를 사용합니다.
+    // 발표 후 10분까지는 직전 예보 사용
     var ready = now.minusMinutes(10);
     for (int h : new int[] { 23, 20, 17, 14, 11, 8, 5, 2 })
       if (ready.getHour() >= h) return ready.toLocalDate().atTime(h, 0);
@@ -81,7 +81,7 @@ public final class KmaWeatherMapper {
       ) throw unavailable();
       int humidity = Integer.parseInt(values.get("REH"));
       int precipitation = Integer.parseInt(values.get("POP"));
-      // 가이드: ±900 이상은 Missing, 해상은 기온/습도/강수확률을 마스킹합니다.
+      // 절댓값 900 이상은 결측치. 해상은 기온·습도·강수확률 제외
       if (
         humidity < 0 ||
         humidity > 100 ||
@@ -114,7 +114,7 @@ public final class KmaWeatherMapper {
             e.getValue().get("TMN")
           );
         }
-      // 단기예보에는 체감온도가 없습니다. 없는 관측값/최고최저를 임의 생성하지 않습니다.
+      // 단기예보에는 체감온도 항목이 없음
       return new ProviderModels.Weather(
         temperature,
         null,

@@ -1,4 +1,4 @@
-"""한국어 알림을 생성하고 SNS Publish만 수행합니다. 이메일 실제 수신은 별도 확인합니다."""
+"""SNS 게시 성공만으로 이메일 수신 여부를 알 수는 없다."""
 
 from log_sanitizer import sanitize
 
@@ -159,7 +159,7 @@ class Notifier:
         self.client, self.topic = client, topic
 
     def publish(self, message):
-        # 캐시된 알림도 재마스킹합니다. 원문은 출력하지 않습니다.
+        # 캐시에서 읽은 알림도 발송 전에 다시 마스킹
         self.client.publish(
             TopicArn=self.topic,
             Subject=sanitize(message["subject"], 100).replace("\n", " "),

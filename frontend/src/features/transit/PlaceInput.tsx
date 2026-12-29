@@ -18,7 +18,6 @@ export function PlaceInput({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const shown = value?.name || text;
-  // 입력마다 외부 API를 호출하지 않도록 debounce. TanStack Query가 검색어별 결과를 재사용합니다.
   useEffect(() => {
     const timer = setTimeout(() => setTerm(text), 350);
     return () => clearTimeout(timer);

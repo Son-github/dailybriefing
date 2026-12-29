@@ -1,5 +1,3 @@
-"""배포 시 환경변수로만 제어합니다. 로컬 테스트는 이 파일이 SDK를 생성하지 않습니다."""
-
 from dataclasses import dataclass
 import os
 

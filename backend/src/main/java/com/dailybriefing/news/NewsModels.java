@@ -7,7 +7,7 @@ public final class NewsModels {
 
   private NewsModels() {}
 
-  // start는 NAVER 결과의 1-based offset. nextStart는 받은 raw 결과 수만큼 이동합니다.
+  // start는 1부터 시작하며 다음 위치는 원본 응답 건수 기준
   public record Page(
     NewsCategory category,
     List<ProviderModels.Article> items,

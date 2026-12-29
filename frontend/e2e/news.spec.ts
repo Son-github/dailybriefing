@@ -37,7 +37,7 @@ function fixtureSections() {
     ]),
   );
 }
-// LIVE 설정에서도 테스트가 실제 공급자 쿼터를 사용하지 않도록 API를 전부 모의합니다.
+// LIVE에서도 실제 뉴스 API 호출량을 소모하지 않도록 모킹
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/v1/**", (route) => {
     const url = new URL(route.request().url());

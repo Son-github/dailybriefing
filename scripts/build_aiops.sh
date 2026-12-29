@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AWS/OpenAI 호출 없이 Linux x86_64 / Lambda Python3.13 ZIP만 빌드합니다.
+# Lambda 배포용 Linux x86_64, Python 3.13
 set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="$TASK_ROOT/lambda/aiops"

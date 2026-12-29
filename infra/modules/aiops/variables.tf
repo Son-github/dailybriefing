@@ -1,4 +1,3 @@
-# Main의 실제 ECS 출력을 받습니다. Secret 원문과 이메일을 output에 노출하지 않습니다.
 variable "project" { type = string }
 variable "region" { type = string }
 variable "aws_account_id" { type = string }
@@ -16,7 +15,7 @@ variable "email" {
     error_message = "수신 이메일을 입력하세요. 생성 후 구독 확인이 필요합니다."
   }
 }
-# SSM SecureString/Secrets Manager의 ARN만 받습니다. 키 원문은 State에 넣지 않습니다.
+# 키 원문이 상태 파일에 남지 않도록 ARN만 전달
 variable "openai_key_arn" {
   type = string
   validation {
@@ -27,12 +26,11 @@ variable "openai_key_arn" {
 variable "secret_kms_key_arn" { type = string }
 variable "settings" {
   type = object({
-    # -1: 예약 없이 계정 공용 동시 실행 사용. 양수는 계정 한도에 여유가 있을 때만 지정합니다.
     reserved_concurrency = optional(number, -1)
     processing_enabled   = optional(bool, true)
     ai_enabled           = optional(bool, false)
     model                = optional(string, "")
-    # 빈 값은 기존 모델 기본 동작 유지. gpt-6-luna 비용/지연 제어에는 none을 지정합니다.
+    # 빈 문자열이면 모델의 기본 추론 강도 사용
     reasoning_effort       = optional(string, "")
     daily_limit            = optional(number, 5)
     notification_limit     = optional(number, 20)

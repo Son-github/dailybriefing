@@ -1,0 +1,88 @@
+@media (max-width: 1000px) {
+  .route-candidates {
+    grid-template-columns: 1fr;
+  }
+  .route-summary {
+    justify-content: flex-start;
+    gap: 30px;
+  }
+}
+@media (max-width: 700px) {
+  .transit-search-card {
+    order: 2;
+  }
+  .transit-favorites-card {
+    order: 1;
+  }
+  .calendar-day {
+    min-height: 54px;
+    padding: 7px 2px;
+    gap: 5px;
+  }
+  .desktop-event-label {
+    display: none;
+  }
+  .month-card {
+    padding: 18px 14px;
+  }
+  .month-grid {
+    gap: 2px;
+  }
+  .month-heading {
+    margin-bottom: 12px;
+  }
+  .agenda-card {
+    padding: 22px;
+  }
+  .route-card {
+    padding: 22px;
+  }
+  .results-heading {
+    align-items: start;
+  }
+  .route-duration {
+    font-size: 42px;
+  }
+  .favorite-controls .button {
+    min-width: 44px;
+  }
+  .favorite-row {
+    flex-wrap: wrap;
+  }
+  .favorite-main {
+    min-width: 120px;
+  }
+  .form-pair {
+    gap: 10px;
+  }
+  .form-actions .button {
+    flex: 1;
+  }
+}
+
+.error-guide > svg {
+  color: var(--accent);
+}
+.error-guide ol {
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.8rem;
+  line-height: 1.7;
+}
+.error-reference {
+  display: grid;
+  gap: 0.5rem;
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.error-reference span {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.error-guide .form-actions {
+  flex-wrap: wrap;
+}

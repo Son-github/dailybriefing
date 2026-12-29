@@ -1,5 +1,4 @@
-# 폭주가 발생할 때만 Lambda가 생성하는 일회성 예약의 경계입니다. 정기 스케줄은 없습니다.
-# 개별 예약은 실행 완료 후 자동 삭제됩니다. 그룹 삭제 시 남은 예약도 함께 제거됩니다.
+# 오류 폭주 시 집계 종료용 예약만 생성. 그룹 삭제 시 대기 중인 예약도 삭제
 resource "aws_scheduler_schedule_group" "summary" {
   name = "${local.name}-summary"
 }

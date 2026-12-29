@@ -1,4 +1,3 @@
-# [사용자 설정 필요] AWS 콘솔 계정 ID(12자리). 다른 계정 배포를 provider에서도 차단합니다.
 variable "aws_account_id" {
 
   type = string
@@ -25,7 +24,7 @@ variable "project" {
 
 }
 
-# [사용자 설정 필요] S3 전체에서 고유한 이름. 계정 ID 등을 조합하세요.
+# S3 버킷 이름은 전역에서 고유해야 함
 variable "state_bucket_name" {
   type = string
 }

@@ -1,4 +1,4 @@
-"""3분 이동 구간의 10번째 오류부터 10분 집계. 수신 확인과 집계를 한 트랜잭션으로 기록합니다."""
+"""반복 오류의 수신 기록과 집계를 같은 트랜잭션으로 처리한다."""
 
 from datetime import datetime, timezone
 import hashlib
@@ -18,8 +18,8 @@ def decode(item):
 
 
 def event_key(incident):
-    # CloudWatch 재전송은 같은 ID, 서로 다른 실제 오류는 별개 ID입니다.
-    # 공급자 ID가 없는 합성 이벤트에만 시각/메시지로 대체합니다. 원문은 저장하지 않습니다.
+    # 재전송 여부는 CloudWatch 이벤트 ID로 판별
+    # ID가 없는 합성 이벤트만 시각과 메시지로 구분
     identity = incident.event_id or (incident.timestamp + "|" + incident.message)
     value = "|".join([incident.source, incident.service, incident.stream, identity])
     return hashlib.sha256(value.encode()).hexdigest()
@@ -40,7 +40,7 @@ class BurstStore:
         return {"Put": {"TableName": self.table, "Item": encode(item), **conditions}}
 
     def accept(self, group, identity, kind):
-        """재전송은 같은 판단을 반환하며 집계 횟수를 늘리지 않습니다. 경합은 제한 횟수만 재시도합니다."""
+        """이미 처리한 이벤트는 집계에 더하지 않고 기존 결과를 반환한다."""
         receipt_key, group_key = "receipt#" + identity, "burst-group#" + group
         for _ in range(8):
             now = int(self.clock())
@@ -93,7 +93,7 @@ class BurstStore:
             else:
                 row["recent"] = (recent + [now])[-9:]
                 decision = {"mode": "immediate"}
-            # 이전 집계가 끝나면 새 구간을 시작합니다. 버킷은 별도 항목으로 남아 늦은 요약도 안전합니다.
+            # 늦게 도착한 요약 요청을 위해 이전 버킷은 별도로 유지
             group_condition = (
                 {"ConditionExpression": "attribute_not_exists(pk)"}
                 if not old
@@ -135,7 +135,7 @@ class BurstStore:
         raise RuntimeError("Burst state contention; retry delivery")
 
     def seal(self, key):
-        """집계 종료 시 스냅샷을 고정합니다. 그 이후 트랜잭션은 이 버킷을 갱신하지 못합니다."""
+        """집계가 끝난 버킷의 스냅샷을 고정해 추가 갱신을 막는다."""
         row = self.get(key)
         if not row or int(row["expires_at"]) <= int(self.clock()):
             return None
@@ -160,9 +160,9 @@ class SummaryScheduler:
         self.client, self.config, self.clock = client, config, clock
 
     def ensure(self, bucket, until):
-        # 민감정보/로그를 스케줄에 넣지 않습니다. 이름·토큰은 버킷마다 고정합니다.
+        # 재시도해도 예약이 중복되지 않도록 버킷별 이름과 토큰 고정
         name = "burst-" + hashlib.sha256(bucket.encode()).hexdigest()[:48]
-        # Scheduler의 분 단위 정밀도로 인해 집계 종료 전에 실행되지 않도록 올림합니다.
+        # 분 단위 예약이 집계 종료보다 앞서지 않도록 올림
         due = ((max(until, int(self.clock()) + 60) + 59) // 60) * 60
         moment = datetime.fromtimestamp(due, timezone.utc)
         try:
@@ -193,4 +193,4 @@ class SummaryScheduler:
         except Exception as e:
             if getattr(e, "response", {}).get("Error", {}).get("Code") != "ConflictException":
                 raise RuntimeError("Summary scheduling failed") from None
-            # 동일 예약은 재전송으로 인한 정상 중복입니다. 실패는 수집 Lambda 재시도로 복구합니다.
+            # 재전송으로 같은 예약이 이미 있으면 성공으로 처리

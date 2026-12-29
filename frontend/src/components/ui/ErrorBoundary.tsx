@@ -1,7 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { showError } from "../../lib/errors";
 import { Button } from "./index";
-// Provider 오류는 QueryContent가 처리하고, 예기치 않은 렌더링 오류는 이 경계가 격리합니다.
 export class ErrorBoundary extends Component<
   { children: ReactNode; context?: string },
   { failed: boolean }

@@ -5,7 +5,6 @@ import { useSession } from "../../lib/store";
 import { Empty } from "../../components/ui";
 import { QueryContent } from "../../components/ui/WidgetState";
 import type { FavoriteRoute } from "../../types";
-// Dashboard에서는 개인 장소 이름만 요약합니다. Tap하면 좌표로 최신 경로를 조회합니다.
 export function TransitWidget() {
   const user = useSession((s) => s.user);
   const q = useQuery({

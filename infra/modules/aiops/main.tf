@@ -1,5 +1,4 @@
-# [비용 주의] 이 코드는 생성 정의입니다. 이번 작업에서는 AWS 명령을 실행하지 않습니다.
-# Lambda는 VPC에 넣지 않습니다. 기존 ECS NAT와 별개로 AWS 기본 네트워크에서 HTTPS API에 접근합니다.
+# Lambda는 VPC 밖에서 외부 API를 호출하므로 ECS용 NAT가 필요 없음
 locals {
   name         = "${var.project}-aiops"
   analyzer_arn = "arn:aws:lambda:${var.region}:${var.aws_account_id}:function:${var.project}-aiops"
@@ -13,13 +12,13 @@ locals {
       source        = ["aws.ecs"]
       "detail-type" = ["ECS Deployment State Change"]
       resources     = [var.ecs_service_arn]
-      # 배포 이벤트에는 clusterArn이 없으므로 실제 service ARN으로 범위를 제한합니다.
+      # 배포 이벤트에는 clusterArn이 없어 서비스 ARN으로 필터링
       detail = { eventName = ["SERVICE_DEPLOYMENT_FAILED"] }
     }
   }
 }
 resource "aws_sns_topic" "alerts" { name = "${local.name}-alerts" }
-# 실제 생성 시 SNS가 확인 메일을 보냅니다. Confirm subscription은 사용자가 직접 해야 합니다.
+# 구독 메일에서 확인을 마쳐야 알림 수신 가능
 resource "aws_sns_topic_subscription" "email" {
   topic_arn = aws_sns_topic.alerts.arn
   protocol  = "email"
@@ -38,7 +37,7 @@ resource "aws_dynamodb_table" "state" {
     enabled        = true
   }
   server_side_encryption { enabled = true }
-  # 테스트 상태만 저장합니다. Main 삭제 시 quota/중복 캐시도 삭제되며 일일 상한 이력이 초기화됩니다.
+  # 테이블 삭제 시 일일 한도와 중복 처리 이력도 초기화
   deletion_protection_enabled = false
 }
 resource "aws_cloudwatch_log_group" "lambda" {
@@ -49,8 +48,7 @@ resource "aws_iam_role" "execution" {
   name               = "${local.name}-execution"
   assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }] })
 }
-# [최소 권한] 자기 로그·테이블·SNS·지정한 키와 전용 일회성 예약만 허용합니다.
-# ECS/RDS/SG 변경권한 및 backend 로그 전체 조회 권한은 없습니다(구독 payload에서만 수집).
+# 백엔드 로그는 구독 이벤트로만 수신
 resource "aws_iam_role_policy" "execution" {
   role = aws_iam_role.execution.id
   policy = jsonencode({ Version = "2012-10-17", Statement = concat([
@@ -75,8 +73,7 @@ resource "aws_lambda_function" "analyzer" {
   source_code_hash = fileexists(var.package_path) ? filebase64sha256(var.package_path) : null
   memory_size      = 256
   timeout          = 60
-  # 신규/한도가 낮은 계정은 예약 1개도 허용되지 않을 수 있으므로 기본값은 -1입니다.
-  # 공용 동시 실행을 사용해도 DynamoDB의 중복 방지와 AI/알림 일일 한도는 유지됩니다.
+  # 계정 한도가 낮으면 동시 실행을 1개도 예약하지 못할 수 있음
   reserved_concurrent_executions = var.settings.reserved_concurrency
   environment {
     variables = {
@@ -122,8 +119,8 @@ resource "aws_lambda_function" "analyzer" {
   }
   depends_on = [aws_iam_role_policy.execution, aws_cloudwatch_log_group.lambda, aws_iam_role_policy.summary_scheduler]
 }
-# SNS 실패/lease 충돌 등은 비동기 재시도 2회. 이후 손실 가능성은 Lambda Errors에서 운영자가 점검합니다.
-# 원본 payload/개인정보가 별도 DLQ에 복제되는 것을 피하려고 DLQ를 추가하지 않았습니다.
+# 비동기 재시도 2회 소진 후에는 Lambda Errors 확인
+# 원본 로그가 별도로 복제되지 않도록 DLQ 생략
 resource "aws_lambda_function_event_invoke_config" "retry" {
   function_name                = aws_lambda_function.analyzer.function_name
   maximum_retry_attempts       = 2
@@ -171,7 +168,7 @@ resource "aws_cloudwatch_event_target" "ecs" {
   }
   depends_on = [aws_lambda_permission.events]
 }
-# AIOps 자체 처리 실패는 분석 Lambda를 거치지 않고 고정 CloudWatch 알람으로 알립니다.
+# 분석 Lambda 자체의 장애는 CloudWatch에서 SNS로 직접 전달
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   alarm_name          = "${local.name}-delivery-errors"
   namespace           = "AWS/Lambda"
@@ -185,7 +182,6 @@ resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = [aws_sns_topic.alerts.arn]
 }
-# CloudWatch 알람 발송은 이 topic에 한정하며 분석 Lambda를 재호출하지 않습니다.
 resource "aws_sns_topic_policy" "alarms" {
   arn = aws_sns_topic.alerts.arn
   policy = jsonencode({ Version = "2012-10-17", Statement = [

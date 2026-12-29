@@ -7,7 +7,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @Configuration
 public class NewsExecutorConfig {
 
-  // 요청마다 Thread를 만들지 않습니다. 전체 뉴스 요청이 공유하는 5 worker + 제한된 대기열입니다.
   @Bean("newsExecutor")
   public ThreadPoolTaskExecutor newsExecutor() {
     var executor = new ThreadPoolTaskExecutor();

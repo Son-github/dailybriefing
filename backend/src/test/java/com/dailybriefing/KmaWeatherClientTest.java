@@ -30,7 +30,7 @@ class KmaWeatherClientTest {
     });
     server.start();
     try {
-      // 가짜 인증키입니다. + / =를 포함해 실제 네트워크 경계에서 중복 인코딩을 검출합니다.
+      // 중복 인코딩을 확인하려고 테스트 키에 +, /, = 포함
       var client = new KmaWeatherClient(
         new ProviderHttp("LIVE", 500, 1000, new SimpleMeterRegistry()),
         "http://127.0.0.1:" + server.getAddress().getPort(),

@@ -1,4 +1,3 @@
-# CloudFront HTTPS → ALB → ECS target group을 연결합니다. 실제 API DNS/서울 ACM이 필요합니다.
 locals { name = "${var.project}-live" }
 resource "aws_lb" "main" {
 

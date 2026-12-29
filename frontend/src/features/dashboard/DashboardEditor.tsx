@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { Sheet, Button, Notice } from "../../components/ui";
-import { api, body, queryClient } from "../../lib/api";
+import { api, ApiError, body, queryClient } from "../../lib/api";
 import { useSession } from "../../lib/store";
 import type { Dashboard, Widget, WidgetType } from "../../types";
 import { widgetRegistry } from "./registry";
@@ -108,6 +108,20 @@ export function DashboardEditor({
     dashboard.widgets.filter((w) => w.enabled),
   );
   const [error, setError] = useState("");
+  // 편집 중 백그라운드 조회가 끝나도 초안의 기준 버전은 유지한다.
+  const [version, setVersion] = useState(dashboard.version);
+  const [conflict, setConflict] = useState(false);
+  const reload = useMutation({
+    mutationFn: () => api<Dashboard>("/dashboard"),
+    onSuccess: (latest) => {
+      queryClient.setQueryData(["dashboard", user?.id], latest);
+      setDraft(latest.widgets.filter((widget) => widget.enabled));
+      setVersion(latest.version);
+      setConflict(false);
+      setError("");
+    },
+    onError: (e) => setError(e.message),
+  });
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, {
@@ -119,7 +133,7 @@ export function DashboardEditor({
   const save = useMutation({
     mutationFn: async () => {
       const next = {
-        version: dashboard.version,
+        version,
         widgets: draft.map((w, order) => ({ ...w, order })),
       };
       if (user)
@@ -131,7 +145,14 @@ export function DashboardEditor({
       queryClient.setQueryData(["dashboard", user?.id], next);
       close();
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 409) {
+        setConflict(true);
+        setError("다른 곳에서 구성이 변경됐어요. 최신 구성을 불러오면 지금 편집한 내용은 사라져요.");
+        return;
+      }
+      setError(e.message);
+    },
   });
   const drag = (e: DragEndEvent) => {
     if (e.over && e.active.id !== e.over.id)
@@ -144,7 +165,7 @@ export function DashboardEditor({
     <Sheet
       open
       onOpenChange={(open) => {
-        if (!open && !save.isPending) close();
+        if (!open && !save.isPending && !reload.isPending) close();
       }}
       title="나만의 대시보드"
       description="필요한 정보만 고르고, 편한 순서로 정리하세요."
@@ -221,12 +242,18 @@ export function DashboardEditor({
         <Notice message={error} error />
       </div>
       <div className="sheet-footer">
-        <Button variant="secondary" onClick={close} disabled={save.isPending}>
+        <Button variant="secondary" onClick={close} disabled={save.isPending || reload.isPending}>
           취소
         </Button>
-        <Button onClick={() => save.mutate()} disabled={save.isPending}>
-          {save.isPending ? "저장 중…" : "이 구성으로 저장"}
-        </Button>
+        {conflict ? (
+          <Button onClick={() => reload.mutate()} disabled={reload.isPending}>
+            {reload.isPending ? "불러오는 중…" : "최신 구성 불러오기"}
+          </Button>
+        ) : (
+          <Button onClick={() => save.mutate()} disabled={save.isPending}>
+            {save.isPending ? "저장 중…" : "이 구성으로 저장"}
+          </Button>
+        )}
       </div>
     </Sheet>
   );

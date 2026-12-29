@@ -18,7 +18,7 @@ public class CalendarCleanupService {
     this.clock = clock;
   }
 
-  // strict < : 2028-10-05 실행 시 2026-10-05 당일은 유지하고 그 이전만 삭제합니다.
+  // 기준일 당일 일정은 보존
   @Transactional
   public int clean() {
     return repository.deleteBefore(cutoff(LocalDate.now(clock)));

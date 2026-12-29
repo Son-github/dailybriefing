@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface UserRepository extends JpaRepository<User, UUID> {
   java.util.Optional<User> findByEmail(String email);
 
-  // 즐겨찾기 순서 변경과 탈퇴의 동시 실행에서 같은 user row를 잠급니다.
+  // 즐겨찾기 순서 변경과 탈퇴가 겹치지 않도록 같은 사용자 행에 잠금
   @org.springframework.data.jpa.repository.Lock(
     jakarta.persistence.LockModeType.PESSIMISTIC_WRITE
   )

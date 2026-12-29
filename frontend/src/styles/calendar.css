@@ -1,0 +1,203 @@
+.agenda-list {
+  display: flex;
+  flex-direction: column;
+}
+.agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 0;
+  min-height: 72px;
+  text-align: left;
+}
+.agenda-item + .agenda-item {
+  border-top: 1px solid var(--line);
+}
+.agenda-item > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.agenda-item strong {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.agenda-item small {
+  color: var(--muted);
+}
+.dday {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+  padding: 9px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.month-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.month-heading h2 {
+  margin: 0;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.weekday {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px 0 15px;
+}
+.calendar-day {
+  border: 0;
+  border-radius: 14px;
+  min-height: 90px;
+  background: transparent;
+  padding: 12px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.calendar-day:hover {
+  background: var(--soft);
+}
+.calendar-day.today > span:first-child {
+  font-weight: 700;
+  color: var(--accent);
+}
+.calendar-day.selected {
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.calendar-day.holiday > span:first-child {
+  color: var(--red);
+}
+.day-markers {
+  display: flex;
+  gap: 4px;
+  height: 7px;
+}
+.day-markers i,
+.calendar-legend i {
+  background: var(--accent);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.day-markers .holiday-dot,
+.calendar-legend .holiday-dot {
+  background: var(--red);
+}
+.desktop-event-label {
+  font-size: 10px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.calendar-legend .button {
+  margin-left: auto;
+}
+.holiday-label {
+  color: var(--red);
+  background: var(--soft);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.event-button {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+}
+.event-time {
+  color: var(--accent);
+  font-size: 12px;
+  min-width: 38px;
+}
+.event-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 90px;
+  overflow: auto;
+}
+.retention-note {
+  margin: 28px 0 0;
+}
+.form-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.field textarea {
+  resize: vertical;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  color: var(--ink);
+  font: inherit;
+  width: 100%;
+}
+.field textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.field input[type="date"],
+.field input[type="time"],
+.field input[type="datetime-local"] {
+  min-width: 0;
+  width: 100%;
+}
+.delete-confirm {
+  background: var(--soft);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 20px 0;
+}
+.delete-confirm .button {
+  margin: 5px;
+}
+.agenda-item:hover,
+.favorite-main:hover {
+  color: var(--accent);
+}

@@ -1,5 +1,4 @@
-# S3/OAC/CloudFront/SPA/공개 runtime를 관리합니다. Main 전체 삭제 시 정적 사이트도 종료됩니다.
-# [삭제 주의] 기본적으로 비어 있지 않은 버킷 삭제는 실패합니다. 버전/삭제 마커까지 검토 후 정리하거나 allow_storage_cleanup을 명시하세요.
+# 버킷 삭제 전 객체 버전과 삭제 마커까지 확인. allow_storage_cleanup은 전체 정리 시에만 사용
 resource "aws_s3_bucket" "frontend" {
 
   bucket        = var.frontend_bucket_name
@@ -47,7 +46,7 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
 
 }
 
-# SPA의 실제 화면 경로만 rewrite. /assets/*, 파일 확장자, /api/* 오류는 index.html로 바꾸지 않습니다.
+# SPA 경로에만 적용해 파일과 API의 404 응답 유지
 resource "aws_cloudfront_function" "spa" {
 
   name    = "${var.project}-spa"
@@ -88,8 +87,7 @@ resource "aws_cloudfront_response_headers_policy" "security" {
 
     content_security_policy {
 
-      # sdk.js가 실제 지도 엔진을 현재 Kakao CDN에서 추가 로드합니다.
-      # 이 주소가 빠지면 autoload=false의 maps.load 콜백이 완료되지 않습니다.
+      # Kakao SDK가 지도 엔진을 추가로 로드하므로 CDN도 허용해야 maps.load가 완료됨
       content_security_policy = "default-src 'self'; script-src 'self' https://dapi.kakao.com https://t1.daumcdn.net https://t1.kakaocdn.net; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://dapi.kakao.com https://*.daumcdn.net; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
       override                = true
 
@@ -99,7 +97,6 @@ resource "aws_cloudfront_response_headers_policy" "security" {
 
 }
 
-# AWS 관리 정책 ID는 공식 목록과 대조합니다. fmt/validate는 ID의 실제 존재 여부까지 확인하지 않습니다.
 # https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html
 resource "aws_cloudfront_distribution" "frontend" {
 
@@ -268,7 +265,7 @@ resource "aws_s3_object" "runtime" {
   content_type  = "application/json"
   cache_control = "no-store,max-age=0"
   content       = jsonencode({ schemaVersion = 1, mode = "STATIC_DEMO", liveEnabled = false, apiBase = "/api/v1", kakaoMapKey = "" })
-  # 초기 파일만 생성합니다. 이후 내용과 메타데이터는 runtime 배포 Actions가 소유합니다.
-  # content만 무시하면 cache_control 등 메타데이터 갱신 시 옛 DEMO 내용이 재업로드될 수 있습니다.
+  # 초기 생성 이후에는 CI가 런타임 설정과 메타데이터를 함께 관리
+  # 내용만 무시하면 메타데이터 변경 시 초기 DEMO 설정이 다시 올라갈 수 있음
   lifecycle { ignore_changes = all }
 }

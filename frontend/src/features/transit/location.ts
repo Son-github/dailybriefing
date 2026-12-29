@@ -1,7 +1,7 @@
 import { isStaticDemo } from "../../lib/runtime";
 import type { Place } from "../../types";
 import { ApiError, api } from "../../lib/api";
-// GPS는 메모리에만 사용합니다. 사용자가 즐겨찾기 저장을 누르기 전에는 DB에 보내지 않습니다.
+// 현재 좌표는 즐겨찾기를 저장할 때만 DB에 기록
 export function currentLocation(): Promise<Place> {
   if (isStaticDemo())
     return Promise.resolve({

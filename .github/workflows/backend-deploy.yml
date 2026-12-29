@@ -17,11 +17,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    # 이미지 업로드는 ECS 없이도 실행합니다. 서버 배포는 별도 플래그로 활성화합니다.
-    # 인프라를 자동 생성/삭제하거나 Terraform을 호출하지 않습니다.
+    # 최초 배포 시 ECS가 없어도 이미지를 올릴 수 있도록 배포 단계 분리
     if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ENABLED == 'true'
     environment: backend
-    # 빌드 OS의 자동 메이저 변경을 피하고 현재 검증된 Ubuntu를 사용합니다.
     runs-on: ubuntu-24.04
     permissions:
       contents: read

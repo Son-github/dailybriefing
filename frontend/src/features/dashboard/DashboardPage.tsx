@@ -1,4 +1,3 @@
-// 대시보드는 위젯 registry를 통해 렌더링하며 개별 위젯 query의 성공/실패를 기다리지 않습니다.
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -35,7 +34,6 @@ export function DashboardPage() {
           try {
             const cached = JSON.parse(raw) as Dashboard;
             if (Array.isArray(cached.widgets)) {
-              // 구버전 guest 설정의 종료된 widget을 걸러도 사용자가 정한 나머지 순서는 유지합니다.
               cached.widgets = cached.widgets
                 .filter((w) => w.type in widgetRegistry)
                 .map((w, order) => ({ ...w, order }));

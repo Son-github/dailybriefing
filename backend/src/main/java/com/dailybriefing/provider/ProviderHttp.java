@@ -59,7 +59,7 @@ public class ProviderHttp {
     return request(name, () -> client.get().uri(url), headers);
   }
 
-  // 이미 인코딩한 URI는 String 템플릿으로 재전달하지 않습니다. %2B→%252B 중복 인코딩 방지.
+  // URI를 문자열 템플릿으로 넘기면 %2B가 %252B로 다시 인코딩됨
   public JsonNode get(
     String name,
     java.net.URI uri,
@@ -84,7 +84,7 @@ public class ProviderHttp {
         requireKey(value);
         r.header(header, value);
       });
-      // HUB가 JSON을 text/plain으로 반환하는 경우도 있어 String으로 받은 뒤 JSON만 파싱합니다.
+      // HUB가 JSON을 text/plain으로 보내는 경우가 있어 문자열로 수신
       var response = r.retrieve().toEntity(String.class);
       httpStatus = response.getStatusCode().value();
       JsonNode result =
@@ -108,7 +108,7 @@ public class ProviderHttp {
             : status == 403
               ? "PROVIDER_FORBIDDEN"
               : "UPSTREAM_ERROR";
-      // 공급자 원문은 출력하지 않습니다. 확인된 카카오맵 비활성화 사유만 고정 코드로 변환합니다.
+      // 응답 원문 대신 확인된 카카오맵 비활성화 사유만 코드로 변환
       if (
         name.startsWith("Kakao") &&
         status == 403 &&
@@ -133,7 +133,7 @@ public class ProviderHttp {
                 : cause instanceof java.net.ConnectException
                   ? "PROVIDER_CONNECT"
                   : "PROVIDER_CONNECTION";
-      // TLS 예외의 최하위 원인이 인증서 구현 클래스인 경우도 포함합니다.
+      // TLS 예외의 최하위 원인이 인증서 구현 클래스일 수 있음
       Throwable nested = e;
       while (nested != null) {
         if (nested instanceof javax.net.ssl.SSLException) code = "PROVIDER_TLS";

@@ -1,6 +1,5 @@
 import { isStaticDemo } from "../../lib/runtime";
 import { showError } from "../../lib/errors";
-// 인증 성공 시 이전 계정의 query cache를 비운 후 memory token과 프로필을 설정합니다.
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, Navigate } from "react-router-dom";
 import { ArrowRight, Layers3 } from "lucide-react";

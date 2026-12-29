@@ -7,7 +7,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/** CloudFront의 /api/*를 통과하는 readiness 확인. DB/내부 health 상세는 노출하지 않습니다. */
+/** CloudFront 경유 상태 확인용. 내부 헬스 체크 결과는 비공개. */
 @RestController
 public class AvailabilityController {
 

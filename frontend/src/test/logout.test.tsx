@@ -43,7 +43,7 @@ it("쿠키의 CSRF가 바뀐 뒤에도 최신 토큰으로 로그아웃하고 �
   });
   vi.stubGlobal("fetch", fetch);
   await client.api("/auth/login", { method: "POST" });
-  // 다른 탭/요청이 공유 CSRF 쿠키를 바꾼 상황을 재현합니다.
+  // 다른 탭에서 CSRF 쿠키를 갱신한 경우
   serverToken = "current-csrf";
   client.queryClient.setQueryData(["private-profile"], user);
   await client.logout();

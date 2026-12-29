@@ -32,7 +32,7 @@ docker compose up --build -d --wait
 
 API 주소는 예제의 기본값을 유지하고 발급받은 인증 값부터 입력합니다. JWT 난수는 `openssl rand -base64 48`로 생성할 수 있습니다. 출력은 비밀값이므로 문서나 Git에 붙이지 않습니다.
 
-Backend 설정 변경은 `docker compose up -d --force-recreate backend`로 반영합니다. 코드까지 변경했다면 `--build`를 추가합니다. Vite 설정은 개발 서버를 재시작하고, 컨테이너 화면 설정은 frontend를 다시 빌드합니다. 운영 공개 지도 키와 LIVE 전환은 [배포 문서](DEPLOYMENT.md)의 runtime-config로 관리합니다.
+Backend 설정 변경은 `docker compose up -d --force-recreate backend`로 반영합니다. 코드까지 변경했다면 `--build`를 추가합니다. Vite는 프로젝트 루트의 `.env`와 `.env.local`을 읽습니다. 브라우저에 공개할 값에만 `VITE_`를 붙입니다. Vite 설정 변경 후에는 개발 서버를 재시작하고, 컨테이너 화면 설정은 frontend를 다시 빌드합니다. 운영 공개 지도 키와 LIVE 전환은 [배포 문서](DEPLOYMENT.md)의 runtime-config로 관리합니다.
 
 ## 개별 개발
 
@@ -99,7 +99,7 @@ API가 제공하지 않는 날짜/시각 지정과 정확한 출발·도착 시�
 - 현재 앱은 `apis.data.go.kr` / `serviceKey` 방식입니다. `apihub.kma.go.kr` URL이나 API허브 발급키를 섞지 마세요. 상세 대조: [KMA_GUIDE_REVIEW](SETUP.md).
 - 사용 operation: `getVilageFcst`, base URL `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0`.
 - 위경도→5km Lambert grid는 `KmaWeatherMapper.grid`에서 변환합니다. 서울시청: nx60/ny127.
-- 첨부 가이드와 대조한 발표 기준은 서울시각 02/05/08/11/14/17/20/23시, 제공 지연 10분을 감안합니다. 02:09에는 전날 23시, 02:10에는 당일 02시를 요청합니다.
+- 기상청 단기예보 발표 시각은 한국 시간 기준 02·05·08·11·14·17·20·23시입니다. 제공 지연 10분을 반영해 02:09에는 전날 23시, 02:10에는 당일 02시 예보를 요청합니다.
 - TMP/SKY/PTY/REH/POP를 현재 시간이 속한 시간대 이후 첫 예보시간으로 묶습니다. TMX/TMN이 최신 응답에 없으면 null/미제공입니다. 체감온도는 해당 예보에 없어 생성하지 않습니다. 현재 온도 수치는 관측값이 아니라 단기예보라는 출처를 표시합니다.
 - `GET /api/v1/weather?latitude=37.5665&longitude=126.978`와 현재 위치 날씨 버튼으로 확인합니다. 대한민국 범위 밖은 명시적 입력 오류입니다.
 - `KMA_API_KEY=... ./gradlew liveTest`는 키가 있을 때만 외부 호출을 합니다. shell history에 키가 남지 않도록 기존 환경에서 export하고 명령은 키 없이 실행하세요.

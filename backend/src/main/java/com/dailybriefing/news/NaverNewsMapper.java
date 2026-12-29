@@ -10,7 +10,7 @@ public final class NaverNewsMapper {
 
   public static String plain(String value) {
     if (value == null) return "";
-    // HTML을 렌더링하지 않습니다. escape decoding 이후에도 React는 항상 text node로 출력합니다.
+    // 엔티티를 디코딩한 뒤에도 화면에서는 텍스트로만 표시
     String text = value
       .replaceAll("(?is)<script\\b[^>]*>.*?</script>", "")
       .replaceAll("<[^>]*>", "");

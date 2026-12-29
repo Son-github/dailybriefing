@@ -34,7 +34,7 @@ public class KasiHolidayClient {
 
   public List<Holiday> get(int year, int month) {
     if (http.demo()) {
-      // DEMO는 고정 양력 공휴일 일부만 보여줍니다. 음력/대체공휴일을 임의 계산하지 않습니다.
+      // 데모에는 양력 고정 공휴일만 포함
       var samples = Map.of(
         "01-01",
         "신정",
@@ -73,7 +73,7 @@ public class KasiHolidayClient {
       "HOLIDAY_NOT_CONFIGURED",
       "공휴일 API 설정이 필요해요. 개인 일정은 계속 사용할 수 있어요."
     );
-    // .env에는 공공데이터포털의 Decoding 키를 넣으세요. encoding은 URI builder가 한 번 처리합니다.
+    // 공공데이터포털의 Decoding 키를 URI 생성 시 한 번만 인코딩
     var uri = UriComponentsBuilder.fromUriString(url + "/getRestDeInfo")
       .queryParam("serviceKey", "{serviceKey}")
       .queryParam("solYear", year)

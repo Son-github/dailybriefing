@@ -1,4 +1,3 @@
-# Private App의 외부 HTTPS 통신을 위한 NAT/EIP/route입니다. 시간/트래픽 비용이 발생합니다.
 locals { name = "${var.project}-live" }
 resource "aws_eip" "nat" {
   domain = "vpc"

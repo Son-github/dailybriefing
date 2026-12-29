@@ -77,7 +77,6 @@ public class KakaoMapRouteClient {
       "UI 체험용 예시예요. 실제 이동에 사용하지 마세요."
     );
     ProviderHttp.requireKey(key);
-    // 카카오맵은 장소 좌표만 받습니다. 날짜/시각과 공휴일 조회는 이 API에 필요하지 않습니다.
     var uri = UriComponentsBuilder.fromUriString(url)
       .queryParam("start_x", start.longitude())
       .queryParam("start_y", start.latitude())

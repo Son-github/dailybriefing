@@ -1,4 +1,3 @@
-// rule 기반 요약을 담당합니다. 외부 서비스 하나가 실패해도 가능한 부분은 계속 요약합니다.
 package com.dailybriefing.briefing;
 
 import com.dailybriefing.provider.*;

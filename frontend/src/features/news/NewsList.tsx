@@ -55,7 +55,6 @@ export function NewsList({
       )}
       {meta && <DataMeta meta={meta} />}
       <div className="news-attribution">
-        {/* 데이터 공급자와 공식 규격 링크를 함께 표시해 샘플/실제 검색 결과의 출처를 확인할 수 있게 합니다. */}
         <a
           href="https://api.ncloud-docs.com/docs/naver-api-hub-search-news"
           target="_blank"

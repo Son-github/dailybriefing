@@ -1,4 +1,4 @@
-"""AWS 호출 없이 트랜잭션의 조건 확인과 일괄 반영을 재현합니다."""
+"""DynamoDB 트랜잭션의 조건 검사와 일괄 반영을 흉내 내는 테스트 대역."""
 
 from copy import deepcopy
 from threading import Lock

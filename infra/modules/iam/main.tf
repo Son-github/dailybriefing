@@ -1,5 +1,3 @@
-# GitHub OIDC 앱 배포 역할과 ECS 공통 권한 경계를 관리합니다. CI에는 Terraform State/인프라 변경 권한이 없습니다.
-# 정확한 저장소/Environment OIDC와 앱 배포 권한만 정의합니다. CI에 State/IaC 변경 권한을 주지 않습니다.
 resource "aws_iam_openid_connect_provider" "github" {
 
   count          = var.create_github_oidc_provider ? 1 : 0
@@ -16,7 +14,7 @@ locals {
 
 }
 
-# ECS Task/Execution Role의 권한 상한입니다. CI에는 Role 생성/수정 권한을 주지 않습니다.
+# ECS 태스크 역할과 실행 역할의 권한 상한
 resource "aws_iam_policy" "task_boundary" {
 
   name = "${var.project}-task-boundary"
@@ -67,7 +65,7 @@ resource "aws_iam_role_policy" "frontend" {
 }
 
 
-# 앱 배포만 허용합니다. Terraform State, VPC/NAT/RDS/IAM 생성·삭제 권한은 없습니다.
+# CI 권한은 앱 배포로 제한. Terraform 상태 및 인프라 변경 권한 제외
 resource "aws_iam_role_policy" "backend" {
   role = aws_iam_role.github["backend"].id
   policy = jsonencode({ Version = "2012-10-17", Statement = [

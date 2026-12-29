@@ -1,4 +1,3 @@
-# Root가 전달하는 입력입니다. ARN/식별자만 연결하며 비밀 원문은 받지 않습니다.
 variable "allow_storage_cleanup" {
   type    = bool
   default = false

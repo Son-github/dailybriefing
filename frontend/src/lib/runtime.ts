@@ -44,7 +44,7 @@ export function parseRuntime(value: unknown): RuntimeConfig {
     throw new Error("LIVE가 비활성화된 설정이에요.");
   return d as unknown as RuntimeConfig;
 }
-// 공개 config에는 서버 키를 넣지 않습니다. API는 같은 출처만 허용해 쿠키/토큰 유출을 방지합니다.
+// 쿠키와 토큰이 외부로 전달되지 않도록 동일 출처만 허용
 export async function initializeRuntime(): Promise<void> {
   unavailable = false;
   configError = "";

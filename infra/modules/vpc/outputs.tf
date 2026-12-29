@@ -1,4 +1,3 @@
-# App/DB subnet과 route ID를 Root의 ALB/ECS/RDS/NAT 모듈에 전달합니다.
 output "vpc_id" {
   value = aws_vpc.main.id
 }

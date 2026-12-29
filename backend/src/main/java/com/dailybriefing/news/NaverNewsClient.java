@@ -25,7 +25,6 @@ public class NaverNewsClient {
   }
 
   public NewsModels.Page get(NewsCategory category, int start, int display) {
-    // DEMO도 실제 pagination 계약을 따릅니다. 샘플의 순서/offset을 LIVE처럼 유지합니다.
     if (http.demo()) {
       int total = 50;
       var articles = java.util.stream.IntStream.range(
@@ -52,8 +51,7 @@ public class NaverNewsClient {
     }
     ProviderHttp.requireKey(id);
     ProviderHttp.requireKey(secret);
-    // API HUB 전용 경로/헤더입니다. Developers 키가 아니라 NCP HUB 앱의 ID/Secret을 입력하세요.
-    // URI로 전달해 한글 검색어를 UTF-8로 한 번만 인코딩합니다.
+    // NAVER Developers 키와 API HUB 앱 키는 호환되지 않음
     var uri = UriComponentsBuilder.fromUriString(
       url.replaceAll("/+$", "") + "/search/v1/news"
     )
@@ -81,7 +79,7 @@ public class NaverNewsClient {
       "UPSTREAM_FORMAT",
       "뉴스 정보 형식을 확인할 수 없어요."
     );
-    // map만 사용합니다. sort/deduplicate/ranking으로 제공 순서를 변경하지 않습니다.
+    // 네이버가 제공한 순서 유지
     var items = response
       .items()
       .stream()

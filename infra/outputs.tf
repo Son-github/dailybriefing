@@ -1,4 +1,3 @@
-# 비밀 원문/DB password는 출력하지 않습니다. GitHub Variables에는 이 공개 식별자만 입력합니다.
 output "frontend_url" { value = module.frontend.frontend_url }
 output "frontend_bucket" { value = module.frontend.frontend_bucket }
 output "cloudfront_id" { value = module.frontend.cloudfront_id }

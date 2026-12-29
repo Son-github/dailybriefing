@@ -36,7 +36,7 @@ public final class KakaoMapRouteMapper {
     }
     if (response.routes() == null) throw malformed();
     for (var candidate : response.routes()) validate(candidate);
-    // 분 단위로 반올림하기 전에 원본 초로 비교합니다. 동률이면 환승, 거리 순입니다.
+    // 반올림으로 순위가 바뀌지 않도록 초 단위로 비교
     return response
       .routes()
       .stream()
@@ -157,7 +157,7 @@ public final class KakaoMapRouteMapper {
       .map(Step::vehicleName)
       .filter(s -> !s.isBlank())
       .collect(Collectors.joining(" → "));
-    // value가 없을 때 최소 요금을 확정 요금으로 간주하지 않습니다.
+    // 최소 요금과 확정 요금은 별개
     return new Route(
       minutes(p.totalTime()),
       p.totalDistance(),

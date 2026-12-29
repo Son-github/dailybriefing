@@ -1,5 +1,4 @@
 import { showError } from "../../lib/errors";
-// 한 화면에 한 가지 결정만 보여줍니다. skip해도 서버 기본 대시보드를 사용할 수 있습니다.
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";

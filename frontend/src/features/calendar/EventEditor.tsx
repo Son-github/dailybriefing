@@ -32,7 +32,7 @@ export function EventEditor({
         ...(remove ? {} : body(values)),
       }),
     onSuccess: () => {
-      // 월 목록과 Dashboard의 가까운 일정은 별도 query라서 둘 다 갱신합니다.
+      // 월별 목록과 대시보드 일정은 캐시가 별도라 둘 다 갱신
       void queryClient.invalidateQueries({ queryKey: ["calendar"] });
       void queryClient.invalidateQueries({ queryKey: ["upcoming"] });
       close();

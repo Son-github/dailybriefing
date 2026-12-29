@@ -65,7 +65,6 @@ public class KakaoPlaceClient {
       .filter(p -> p.name().contains(query))
       .toList();
     ProviderHttp.requireKey(key);
-    // 변수로 UTF-8 인코딩 후 URI로 직접 전달합니다. 한글·공백·+의 중복 인코딩을 방지합니다.
     var uri = UriComponentsBuilder.fromUriString(
       url + "/v2/local/search/keyword.json"
     )

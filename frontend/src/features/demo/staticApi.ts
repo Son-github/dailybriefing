@@ -1,5 +1,4 @@
 import type { Dashboard, Place } from "../../types";
-// 실제 정보가 아닙니다. 정적 DEMO는 서버/외부 API/로그인 없이 동작하고 개인 데이터는 생성하지 않습니다.
 export const demoPlaces: Place[] = [
   {
     id: "demo-seoul",

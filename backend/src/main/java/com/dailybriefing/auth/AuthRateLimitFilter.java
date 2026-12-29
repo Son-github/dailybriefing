@@ -15,7 +15,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Order(-190)
 public class AuthRateLimitFilter extends OncePerRequestFilter {
 
-  // API 응답 cache가 아닌 제한된 인증 시도 집계입니다. Caffeine/Redis dependency는 사용하지 않습니다.
   private record Window(long started, int count) {}
 
   private final Map<String, Window> attempts = new HashMap<>();

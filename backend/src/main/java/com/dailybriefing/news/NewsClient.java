@@ -2,7 +2,7 @@ package com.dailybriefing.news;
 
 import org.springframework.stereotype.Component;
 
-// NAVER 검색 결과는 뉴스 화면용입니다. AI inference/training client로 전달하지 않습니다.
+// 뉴스 검색 결과는 화면 표시 전용. AI 분석·학습 입력에서 제외
 @Component
 public class NewsClient {
 

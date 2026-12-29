@@ -1,4 +1,3 @@
-# 사용자 입력값은 terraform.tfvars.example과 ENVIRONMENT_VARIABLES 문서를 확인하세요. 비밀 원문은 금지합니다.
 variable "aws_account_id" {
 
   type = string
@@ -248,7 +247,7 @@ variable "alarm_sns_topic_arns" {
 
 }
 
-# 최초 ECR 없는 문제를 같은 Main State의 2단계로 해결합니다. false도 기반 리소스 비용은 발생합니다.
+# 최초 배포 시 ECR을 먼저 생성. 백엔드를 꺼도 기반 리소스 비용은 발생
 variable "enable_backend" {
   type    = bool
   default = false
@@ -258,7 +257,7 @@ variable "environment" {
   default = "demo"
 }
 
-# AIOps 자체도 기본 꺼짐입니다. enable_backend=true가 선행되어야 합니다.
+# AIOps는 백엔드 활성화 후 사용 가능
 variable "enable_aiops" {
   type    = bool
   default = false
@@ -291,12 +290,12 @@ variable "aiops_package_path" {
 }
 variable "aiops_settings" {
   type = object({
-    # -1: 예약 없이 계정 공용 동시 실행 사용. 양수는 계정 한도에 여유가 있을 때만 지정합니다.
+    # -1이면 예약 없이 계정의 공용 동시 실행 한도 사용
     reserved_concurrency = optional(number, -1)
     processing_enabled   = optional(bool, true)
     ai_enabled           = optional(bool, false)
     model                = optional(string, "")
-    # 빈 값은 기존 모델 기본 동작 유지. gpt-6-luna 비용/지연 제어에는 none을 지정합니다.
+    # 빈 값은 모델 기본값 사용
     reasoning_effort       = optional(string, "")
     daily_limit            = optional(number, 5)
     notification_limit     = optional(number, 20)

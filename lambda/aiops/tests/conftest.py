@@ -1,5 +1,3 @@
-"""기본 테스트에서 AWS/OpenAI/SNS에 연결하는 실수를 즉시 차단합니다."""
-
 import base64
 import gzip
 import json

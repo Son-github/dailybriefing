@@ -1,0 +1,130 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #070f235c;
+  backdrop-filter: blur(4px);
+  z-index: 30;
+}
+.sheet {
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(600px, calc(100% - 40px));
+  max-height: 85dvh;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 100px #02081740;
+}
+.sheet-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 27px 27px 18px;
+}
+.sheet-heading h2 {
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+.sheet-heading p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.sheet-body {
+  padding: 5px 27px 27px;
+  overflow-y: auto;
+}
+.sheet-footer {
+  padding: 18px 27px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.section-caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.section-caption span {
+  font-weight: 400;
+}
+.edit-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: var(--soft);
+  margin-bottom: 8px;
+  border-radius: 10px;
+  padding: 4px 7px;
+  min-height: 57px;
+}
+.edit-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.edit-title small {
+  color: var(--muted);
+}
+.edit-actions {
+  margin-left: auto;
+  display: flex;
+}
+.drag-handle {
+  min-width: 36px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  touch-action: none;
+  cursor: grab;
+}
+.widget-catalog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.catalog-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  color: var(--ink);
+}
+.catalog-item > svg:first-child {
+  color: var(--accent);
+}
+.catalog-item > svg:last-child {
+  margin-left: auto;
+}
+.catalog-item span {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.catalog-item strong {
+  font-size: 12px;
+}
+.catalog-item small {
+  font-size: 10px;
+  color: var(--muted);
+}

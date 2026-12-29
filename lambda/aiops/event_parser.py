@@ -1,5 +1,3 @@
-"""원본 HTTP body/headers/env를 수집하지 않고 허용된 장애 필드만 추출합니다."""
-
 import base64
 from dataclasses import dataclass
 import io
@@ -38,7 +36,7 @@ def parse_log(item, stream, service):
             raw = json.loads(text)
             if not isinstance(raw, dict):
                 return None
-            # 임의 JSON 필드/중첩 객체는 전달하지 않습니다.
+            # 허용 목록 밖의 필드와 중첩 객체 제외
             fields = {
                 k: raw[k]
                 for k in (
@@ -99,7 +97,7 @@ def parse_event(event, config):
             compressed = base64.b64decode(event["awslogs"]["data"], validate=True)
             if len(compressed) > 1_500_000:
                 return []
-            # gzip bomb 방지. 유효하지 않거나 너무 큰 이벤트는 원문 출력 없이 제외합니다.
+            # 압축 해제 후 크기가 과도한 이벤트 차단
             with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as f:
                 raw = f.read(2_000_001)
             if len(raw) > 2_000_000:

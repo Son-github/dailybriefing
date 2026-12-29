@@ -2,7 +2,7 @@ package com.dailybriefing.news;
 
 import com.dailybriefing.common.ApiException;
 
-// NAVER에는 category 파라미터가 없습니다. 검색어 매핑은 이곳에서만 관리합니다.
+// 네이버 뉴스 검색은 카테고리 필터가 없어 검색어로 구분
 public enum NewsCategory {
   IT("IT"),
   ECONOMY("경제"),

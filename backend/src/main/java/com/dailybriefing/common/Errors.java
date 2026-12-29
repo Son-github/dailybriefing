@@ -43,7 +43,7 @@ public class Errors {
 
   @ExceptionHandler(ApiException.class)
   ResponseEntity<ErrorBody> api(ApiException e, HttpServletRequest r) {
-    // AIOps ERROR 구독용 고정 필드만 기록합니다. 원문 메시지/요청 body/API 키는 출력하지 않습니다.
+    // AIOps 구독 로그에는 고정 필드만 허용. 예외 원문과 요청 본문은 제외
     if (e.status >= 500) org.slf4j.LoggerFactory.getLogger(Errors.class).error(
       "request_failed errorCode={} httpStatus={} exception={}",
       e.code,

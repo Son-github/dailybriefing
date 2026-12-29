@@ -1,4 +1,4 @@
-# [주의] S3 저장/요청 비용이 발생합니다. bootstrap은 LIVE 종료 대상이 아닙니다.
+# 시연 중단 중에도 상태 저장용 S3 버킷과 비용은 유지
 resource "aws_s3_bucket" "state" {
 
   bucket        = var.state_bucket_name
@@ -71,7 +71,6 @@ resource "aws_s3_bucket_policy" "tls" {
 
 }
 
-# 관리자에게 부착할 선택적 정책입니다. 계정 전체 S3 권한을 주지 않습니다.
 resource "aws_iam_policy" "state_operator" {
 
   name = "${var.project}-state-operator"

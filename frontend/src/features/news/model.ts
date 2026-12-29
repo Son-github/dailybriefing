@@ -31,7 +31,7 @@ export type NewsSections = Record<
 export function sectionKey(category: NewsCategory) {
   return newsCategories.find((c) => c.value === category)!.key;
 }
-// 기존 DB preference 값은 유지합니다. 검색어는 Backend enum이 결정합니다.
+// 기존 DB에 저장된 카테고리 값과 호환 유지
 export function preferredCategory(values?: string[]): NewsCategory {
   const aliases: Record<string, NewsCategory> = {
     technology: "IT",

@@ -1,5 +1,4 @@
-# 면접용 운영은 전체 destroy가 아니라 아래 모드를 바꾼 새 계획을 사용자 검토 후 적용합니다.
-# 기본값은 기존과 같으므로 코드 추가만으로 현재 Backend를 내리지 않습니다.
+# 시연 중단 시 기반 리소스는 유지하고 실행 리소스만 제거
 variable "interview_mode" {
   type        = string
   default     = "running"
@@ -25,15 +24,13 @@ variable "interview_mode" {
 locals {
   backend_running             = var.enable_backend && var.interview_mode != "suspended"
   preparing_interview_suspend = var.interview_mode == "prepare-suspend"
-  # 종료 중 ERROR/비정상 종료 이벤트가 AI 요청/알림으로 이어지지 않게 준비 단계부터 수집을 멈춥니다.
-  # 재개 시에는 원래 processing_enabled/ai_enabled 설정을 사용합니다.
+  # 종료 이벤트가 장애 알림으로 이어지지 않도록 준비 단계부터 수집 중지
   aiops_processing_enabled    = var.enable_aiops && local.backend_running && var.interview_mode == "running" && var.aiops_settings.processing_enabled
   effective_database_disposal = local.preparing_interview_suspend ? "snapshot" : var.database_disposal
   effective_database_ack      = local.preparing_interview_suspend || var.ephemeral_database_ack
 }
 
-# 재개 계획 단계에서 지정 스냅샷의 존재/상태를 읽습니다. 스냅샷이 없거나 준비 중이면
-# 실행 자원 생성 전에 계획을 중단합니다. 새 스냅샷을 생성하는 리소스는 아닙니다.
+# 복원 스냅샷이 준비되지 않으면 계획 단계에서 중단
 data "aws_db_snapshot" "interview_restore" {
   count                  = local.backend_running && var.restore_snapshot_identifier != null ? 1 : 0
   db_snapshot_identifier = var.restore_snapshot_identifier

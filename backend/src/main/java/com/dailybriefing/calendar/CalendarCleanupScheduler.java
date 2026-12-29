@@ -22,7 +22,7 @@ public class CalendarCleanupScheduler {
     this.service = service;
   }
 
-  // ECS 다중 replica에서는 이 환경값을 한 작업 인스턴스에서만 true로 지정하세요.
+  // 중복 실행을 막기 위해 ECS 태스크 한 곳에서만 활성화
   @Scheduled(
     cron = "${app.calendar-cleanup-cron:0 0 3 * * *}",
     zone = "Asia/Seoul"

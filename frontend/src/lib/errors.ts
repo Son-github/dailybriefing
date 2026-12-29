@@ -13,7 +13,7 @@ export interface ErrorGuide {
   steps: string[];
   retryable: boolean;
 }
-// 공급자 원문/stack 대신 검토된 안내만 표시합니다. 새 오류 코드는 이 표에 해결 방법을 추가하세요.
+// 외부 API 오류 원문 대신 코드별 안내 문구 사용
 function baseErrorGuide(error: Failure): ErrorGuide {
   const code = error.code || "UNKNOWN";
   if (code === "STATIC_DEMO_UNSUPPORTED")
@@ -278,7 +278,6 @@ function baseErrorGuide(error: Failure): ErrorGuide {
     retryable: true,
   };
 }
-// 서버가 정제한 메타데이터만 표시합니다. 공급자 원문/secret/stack은 표시하지 않습니다.
 export function errorGuide(error: Failure): ErrorGuide {
   const guide = baseErrorGuide(error);
   const labels: Record<string, string> = {
@@ -352,7 +351,7 @@ export const useErrorDialog = create<{
   close: () => void;
 }>((set) => ({
   notice: null,
-  // 하나의 창만 유지합니다. 동시 실패는 횟수만 합쳐 widget 접근을 계속 보장합니다.
+  // 여러 위젯이 동시에 실패해도 오류 창은 하나만 표시
   show: (error, context, retry) =>
     set((state) =>
       state.notice
